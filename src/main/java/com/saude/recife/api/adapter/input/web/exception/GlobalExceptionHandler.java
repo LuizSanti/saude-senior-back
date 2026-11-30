@@ -21,15 +21,18 @@ import com.saude.recife.api.domain.exception.UsuarioJaVinculadoException;
 import com.saude.recife.api.domain.exception.UsuarioNaoEhPacienteException;
 import com.saude.recife.api.domain.exception.UsuarioNaoEhProfissionalException;
 import com.saude.recife.api.domain.exception.UsuarioNaoEncontradoException;
+import com.saude.recife.api.domain.exception.AgendamentoNaoEncontradoException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 
 import java.util.Map;
 import java.sql.SQLException;
+import java.util.LinkedHashMap;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -179,7 +182,7 @@ public class GlobalExceptionHandler {
             PacienteNaoEncontradoParaUsuarioException ex) {
 
         return ResponseEntity
-                .status(HttpStatus.CONFLICT)
+                .status(HttpStatus.NOT_FOUND)
                 .body(Map.of(
                         "erro",
                         "Esta conta nao possui cadastro de paciente vinculado. Cadastre um paciente antes de agendar."
@@ -249,6 +252,53 @@ public class GlobalExceptionHandler {
                 .body(Map.of(
                         "erro",
                         "Não foi possível concluir a operação devido a um conflito com os dados existentes."
+                ));
+    }
+
+    @ExceptionHandler(AgendamentoNaoEncontradoException.class)
+    public ResponseEntity<Map<String, String>> handleAgendamentoNaoEncontrado(
+            AgendamentoNaoEncontradoException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of("erro", ex.getMessage()));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> handleValidacao(
+            MethodArgumentNotValidException ex) {
+
+        Map<String, String> erros = new LinkedHashMap<>();
+
+        ex.getBindingResult()
+                .getFieldErrors()
+                .forEach(error -> {
+
+                    String mensagem =
+                            error.getDefaultMessage() != null
+                                    ? error.getDefaultMessage()
+                                    : "Valor inválido.";
+
+                    erros.putIfAbsent(
+                            error.getField(),
+                            mensagem
+                    );
+                });
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("erros", erros));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, String>> handleErroInesperado(
+            Exception ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of(
+                        "erro",
+                        "Ocorreu um erro interno. Tente novamente."
                 ));
     }
 
