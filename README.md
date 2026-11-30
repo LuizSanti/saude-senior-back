@@ -27,6 +27,9 @@ A primeira entrega contempla o MVP Web (PWA), o backend e o banco de dados. A se
 
 ```text
 saude-recife-back/
+├── .mvn/
+│   └── wrapper/
+│       └── maven-wrapper.properties
 ├── db/
 │   ├── schema.sql
 │   ├── seed.sql
@@ -36,20 +39,54 @@ saude-recife-back/
 │   ├── rf11_indice_parcial.sql
 │   ├── agenda_validacoes.sql
 │   ├── exames.sql
-│   └── dev_demo_exame.sql
+│   ├── dev_demo_exame.sql
+│   └── migracao_agendamento_realizado.sql
 ├── docs/
 ├── bruno/
+│   └── SaudeRecifeAPI/
+│       └── environments/
+│           └── local.yml
 ├── src/
 │   ├── main/
-│   │   ├── java/                 # Código da aplicação
-│   │   │   ├── .../controller    # Endpoints REST
-│   │   │   ├── .../service       # Regras de negócio
-│   │   │   ├── .../repository    # Acesso aos dados
-│   │   │   └── .../model         # Entidades JPA
+│   │   ├── java/com/saude/recife/api/
+│   │   │   ├── adapter/
+│   │   │   │   ├── input/web/
+│   │   │   │   │   ├── controller/
+│   │   │   │   │   ├── dto/
+│   │   │   │   │   │   ├── request/
+│   │   │   │   │   │   └── response/
+│   │   │   │   │   ├── exception/
+│   │   │   │   │   └── mapper/
+│   │   │   │   └── output/
+│   │   │   │       ├── persistence/
+│   │   │   │       │   ├── adapter/
+│   │   │   │       │   ├── entity/
+│   │   │   │       │   ├── mapper/
+│   │   │   │       │   ├── projection/
+│   │   │   │       │   └── repository/
+│   │   │   │       └── security/
+│   │   │   ├── application/
+│   │   │   │   ├── port/
+│   │   │   │   │   ├── input/
+│   │   │   │   │   └── output/
+│   │   │   │   └── service/
+│   │   │   ├── domain/
+│   │   │   │   ├── exception/
+│   │   │   │   └── model/
+│   │   │   └── infrastructure/config/
+│   │   │       └── security/
 │   │   └── resources/
-│   │       └── application.properties
+│   │       ├── application.properties
 │   │       └── application-prod.properties
-│   └── test/                     # Testes automatizados
+│   └── test/java/com/saude/recife/api/
+│       ├── ApiApplicationTests.java
+│       ├── adapter/input/web/exception/
+│       ├── application/service/
+│       └── domain/model/
+├── Dockerfile
+├── docker-compose.yml
+├── mvnw
+├── mvnw.cmd
 ├── pom.xml
+├── contributing.md
 └── README.md
-```
