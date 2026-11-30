@@ -6,6 +6,7 @@ import com.saude.recife.api.adapter.output.persistence.repository.Disponibilidad
 import com.saude.recife.api.application.port.output.DisponibilidadePort;
 import com.saude.recife.api.domain.model.Disponibilidade;
 import org.springframework.stereotype.Component;
+import com.saude.recife.api.domain.model.DisponibilidadeConsulta;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -28,7 +29,7 @@ public class DisponibilidadePersistenceAdapter
     }
 
     @Override
-    public List<Disponibilidade> consultar(
+    public List<DisponibilidadeConsulta> consultar(
             LocalDate data,
             Long clinicaId,
             Long especialidadeId,
@@ -41,7 +42,18 @@ public class DisponibilidadePersistenceAdapter
                         profissionalId
                 )
                 .stream()
-                .map(mapper::paraDomain)
+                .map(projection -> new DisponibilidadeConsulta(
+                        projection.getId(),
+                        projection.getData(),
+                        projection.getHoraInicio(),
+                        projection.getHoraFim(),
+                        projection.getClinicaId(),
+                        projection.getClinicaNome(),
+                        projection.getProfissionalId(),
+                        projection.getProfissionalNome(),
+                        projection.getEspecialidadeId(),
+                        projection.getEspecialidadeNome()
+                ))
                 .toList();
     }
 

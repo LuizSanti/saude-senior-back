@@ -1,6 +1,7 @@
 package com.saude.recife.api.adapter.output.persistence.repository;
 
 import com.saude.recife.api.adapter.output.persistence.entity.DisponibilidadeEntity;
+import com.saude.recife.api.adapter.output.persistence.projection.DisponibilidadeDetalhadaProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -23,40 +24,94 @@ import java.util.Optional;
         );
 
         @Query(value = """
-                SELECT d.*
-                FROM public.disponibilidade d
-                JOIN public.profissional p
-                  ON p.id_profissional = d.id_profissional
-                 AND p.ativo = TRUE
-                JOIN public.clinica c
-                  ON c.id_clinica = d.id_clinica
-                 AND c.ativo = TRUE
-                JOIN public.especialidade e
-                  ON e.id_especialidade = d.id_especialidade
-                 AND e.ativo = TRUE
-                WHERE d.data = :data
-                  AND d.ativo = TRUE
-                  AND (:clinicaId IS NULL OR d.id_clinica = :clinicaId)
-                  AND (:especialidadeId IS NULL OR d.id_especialidade = :especialidadeId)
-                  AND (:profissionalId IS NULL OR d.id_profissional = :profissionalId)
-                  AND EXISTS (
-                      SELECT 1 FROM public.profissional_clinica pc
-                      WHERE pc.id_profissional = d.id_profissional
-                        AND pc.id_clinica = d.id_clinica
-                  )
-                  AND EXISTS (
-                      SELECT 1 FROM public.profissional_especialidade pe
-                      WHERE pe.id_profissional = d.id_profissional
-                        AND pe.id_especialidade = d.id_especialidade
-                  )
-                  AND EXISTS (
-                      SELECT 1 FROM public.clinica_especialidade ce
-                      WHERE ce.id_clinica = d.id_clinica
-                        AND ce.id_especialidade = d.id_especialidade
-                  )
-                ORDER BY d.hora_inicio
-                """, nativeQuery = true)
-        List<DisponibilidadeEntity> consultar(
+        SELECT
+            d.id_disponibilidade AS "id",
+            d.data AS "data",
+            d.hora_inicio AS "horaInicio",
+            d.hora_fim AS "horaFim",
+
+            c.id_clinica AS "clinicaId",
+            c.nome AS "clinicaNome",
+
+            p.id_profissional AS "profissionalId",
+            u.nome AS "profissionalNome",
+
+            e.id_especialidade AS "especialidadeId",
+            e.nome AS "especialidadeNome"
+
+        FROM public.disponibilidade d
+
+        JOIN public.profissional p
+          ON p.id_profissional = d.id_profissional
+         AND p.ativo = TRUE
+
+        JOIN public.usuario u
+          ON u.id_usuario = p.id_usuario
+         AND u.ativo = TRUE
+
+        JOIN public.clinica c
+          ON c.id_clinica = d.id_clinica
+         AND c.ativo = TRUE
+
+        JOIN public.especialidade e
+          ON e.id_especialidade = d.id_especialidade
+         AND e.ativo = TRUE
+
+        WHERE d.data = :data
+          AND d.ativo = TRUE
+
+          AND (
+              CAST(:clinicaId AS bigint) IS NULL
+              OR d.id_clinica = :clinicaId
+          )
+
+          AND (
+              CAST(:especialidadeId AS bigint) IS NULL
+              OR d.id_especialidade = :especialidadeId
+          )
+
+          AND (
+              CAST(:profissionalId AS bigint) IS NULL
+              OR d.id_profissional = :profissionalId
+          )
+
+          AND EXISTS (
+              SELECT 1
+              FROM public.profissional_clinica pc
+              WHERE pc.id_profissional = d.id_profissional
+                AND pc.id_clinica = d.id_clinica
+          )
+
+          AND EXISTS (
+              SELECT 1
+              FROM public.profissional_especialidade pe
+              WHERE pe.id_profissional = d.id_profissional
+                AND pe.id_especialidade = d.id_especialidade
+          )
+
+          AND EXISTS (
+              SELECT 1
+              FROM public.clinica_especialidade ce
+              WHERE ce.id_clinica = d.id_clinica
+                AND ce.id_especialidade = d.id_especialidade
+          )
+
+          AND NOT EXISTS (
+              SELECT 1
+              FROM public.agendamento a
+              WHERE a.id_profissional = d.id_profissional
+                AND a.status = 'CONFIRMADO'
+                AND a.inicio <
+                    ((d.data + d.hora_fim)
+                    AT TIME ZONE 'America/Recife')
+                AND a.fim >
+                    ((d.data + d.hora_inicio)
+                    AT TIME ZONE 'America/Recife')
+          )
+
+        ORDER BY d.hora_inicio
+        """, nativeQuery = true)
+        List<DisponibilidadeDetalhadaProjection> consultar(
                 @Param("data") LocalDate data,
                 @Param("clinicaId") Long clinicaId,
                 @Param("especialidadeId") Long especialidadeId,

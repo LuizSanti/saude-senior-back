@@ -14,6 +14,9 @@ import com.saude.recife.api.domain.model.Profissional;
 import com.saude.recife.api.domain.model.TipoUsuario;
 import com.saude.recife.api.domain.model.Usuario;
 import org.junit.jupiter.api.Test;
+import com.saude.recife.api.domain.model.DisponibilidadeConsulta;
+
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -33,47 +36,71 @@ import static org.mockito.Mockito.when;
 class DisponibilidadeServiceTest {
 
     @Test
-    void omitsAvailabilityOverlappingConfirmedAppointment() {
-        DisponibilidadePort disponibilidadePort = mock(DisponibilidadePort.class);
-        AgendamentoPort agendamentoPort = mock(AgendamentoPort.class);
+    void returnsAvailableSchedulesDirectlyFromRepositoryQuery() {
+
+        DisponibilidadePort disponibilidadePort =
+                mock(DisponibilidadePort.class);
+
+        AgendamentoPort agendamentoPort =
+                mock(AgendamentoPort.class);
+
         ZoneId zoneId = ZoneId.of("America/Recife");
-        LocalDate data = LocalDate.now(zoneId).plusDays(1);
-        Disponibilidade ocupada = new Disponibilidade(
-                1L, 1L, 1L, 11L, data,
-                LocalTime.of(9, 0), LocalTime.of(9, 30), true
-        );
-        Disponibilidade livre = new Disponibilidade(
-                2L, 1L, 1L, 11L, data,
-                LocalTime.of(10, 0), LocalTime.of(10, 30), true
-        );
 
-        when(disponibilidadePort.consultar(data, 1L, 11L, null))
-                .thenReturn(List.of(ocupada, livre));
-        when(agendamentoPort.existeConflitoProfissional(
-                eq(1L),
-                eq(data.atTime(9, 0).atZone(zoneId).toOffsetDateTime()),
-                eq(data.atTime(9, 30).atZone(zoneId).toOffsetDateTime())
-        )).thenReturn(true);
-        when(agendamentoPort.existeConflitoProfissional(
-                eq(1L),
-                eq(data.atTime(10, 0).atZone(zoneId).toOffsetDateTime()),
-                eq(data.atTime(10, 30).atZone(zoneId).toOffsetDateTime())
-        )).thenReturn(false);
+        LocalDate data =
+                LocalDate.now(zoneId).plusDays(1);
 
-        DisponibilidadeService service = new DisponibilidadeService(
-                disponibilidadePort,
-                agendamentoPort,
-                mock(ProfissionalPort.class),
-                mock(UsuarioPort.class),
-                mock(ClinicaPort.class),
-                mock(EspecialidadePort.class),
-                zoneId
+        DisponibilidadeConsulta disponibilidade =
+                new DisponibilidadeConsulta(
+                        1L,
+                        data,
+                        LocalTime.of(9, 0),
+                        LocalTime.of(9, 30),
+                        2L,
+                        "Clínica Saúde",
+                        3L,
+                        "Dr. João",
+                        4L,
+                        "Cardiologia"
+                );
+
+        when(disponibilidadePort.consultar(
+                data,
+                2L,
+                4L,
+                3L
+        )).thenReturn(List.of(disponibilidade));
+
+        DisponibilidadeService service =
+                new DisponibilidadeService(
+                        disponibilidadePort,
+                        agendamentoPort,
+                        mock(ProfissionalPort.class),
+                        mock(UsuarioPort.class),
+                        mock(ClinicaPort.class),
+                        mock(EspecialidadePort.class),
+                        zoneId
+                );
+
+        var resultado = service.consultar(
+                data,
+                2L,
+                4L,
+                3L
         );
 
         assertEquals(
-                List.of(livre),
-                service.consultar(data, 1L, 11L, null)
+                List.of(disponibilidade),
+                resultado
         );
+
+        verify(disponibilidadePort).consultar(
+                data,
+                2L,
+                4L,
+                3L
+        );
+
+        verifyNoInteractions(agendamentoPort);
     }
 
     @Test
