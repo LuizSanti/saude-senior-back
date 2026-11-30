@@ -22,7 +22,7 @@ http:
       }
   auth:
     type: bearer
-    token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJ0ZXN0ZUBzYXVkZS5jb20iLCJpZCI6MSwidGlwb1VzdWFyaW8iOiJQQUNJRU5URSIsImlhdCI6MTc5MDczNjc1MywiZXhwIjoxNzkwODIzMTUzfQ.7xY9nBeFndHtZ-Bdd2sOU_DFuINdykzmBjPuN5ec9JZPXXmsX-8XSnE27JGZsPhcXwVFnz2CfcXOusw_PujLOQ
+    token: {{token}}
 
 settings:
   encodeUrl: true
