@@ -11,6 +11,7 @@ import com.saude.recife.api.application.port.input.UsuarioUseCase;
 import com.saude.recife.api.domain.model.Profissional;
 import com.saude.recife.api.domain.exception.UsuarioInativoException;
 import com.saude.recife.api.domain.exception.ProfissionalNaoEncontradoParaUsuarioException;
+import com.saude.recife.api.domain.exception.ProfissionalNaoEncontradoException;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -58,10 +59,11 @@ public class ProfissionalController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ProfissionalResponse>> listar() {
+    public ResponseEntity<List<ProfissionalResponse>> listar(
+            @RequestParam(defaultValue = "false") boolean demonstrativo) {
 
         List<ProfissionalResponse> response =
-                useCase.listar()
+                useCase.listar(demonstrativo)
                         .stream()
                         .map(mapper::paraResponse)
                         .toList();
@@ -114,13 +116,14 @@ public class ProfissionalController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ProfissionalResponse> buscarPorId(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "false") boolean demonstrativo) {
 
-        return ResponseEntity.ok(
-                mapper.paraResponse(
-                        useCase.buscarPorId(id)
-                )
-        );
+        Profissional profissional = useCase.buscarPorId(id);
+        if (profissional.isDemonstrativo() != demonstrativo) {
+            throw new ProfissionalNaoEncontradoException(id);
+        }
+        return ResponseEntity.ok(mapper.paraResponse(profissional));
     }
 
     @PutMapping("/{id}")

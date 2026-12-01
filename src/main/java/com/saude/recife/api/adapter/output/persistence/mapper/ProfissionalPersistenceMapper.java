@@ -17,6 +17,7 @@ public class ProfissionalPersistenceMapper {
                 profissional.getRegistroProfissional(),
                 profissional.getUfRegistro(),
                 profissional.isAtivo(),
+                profissional.isDemonstrativo(),
                 profissional.getIdUsuario()
         );
     }
@@ -31,6 +32,7 @@ public class ProfissionalPersistenceMapper {
                 entity.getRegistroProfissional(),
                 entity.getUfRegistro(),
                 entity.isAtivo(),
+                entity.isDemonstrativo(),
                 entity.getIdUsuario()
         );
     }

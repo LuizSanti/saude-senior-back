@@ -8,11 +8,21 @@ import java.util.List;
 import java.time.LocalTime;
 
 public interface DisponibilidadeUseCase {
-    List<DisponibilidadeConsulta> consultar(
+    default List<DisponibilidadeConsulta> consultar(
             LocalDate data,
             Long clinicaId,
             Long especialidadeId,
             Long profissionalId
+    ) {
+        return consultar(data, clinicaId, especialidadeId, profissionalId, false);
+    }
+
+    List<DisponibilidadeConsulta> consultar(
+            LocalDate data,
+            Long clinicaId,
+            Long especialidadeId,
+            Long profissionalId,
+            boolean demonstrativo
     );
 
     List<Disponibilidade> listarDoProfissional(String emailUsuario);

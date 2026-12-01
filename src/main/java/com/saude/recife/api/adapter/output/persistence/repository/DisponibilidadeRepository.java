@@ -37,13 +37,15 @@ import java.util.Optional;
             u.nome AS "profissionalNome",
 
             e.id_especialidade AS "especialidadeId",
-            e.nome AS "especialidadeNome"
+            e.nome AS "especialidadeNome",
+            d.demonstrativo AS "demonstrativo"
 
         FROM public.disponibilidade d
 
         JOIN public.profissional p
           ON p.id_profissional = d.id_profissional
          AND p.ativo = TRUE
+         AND p.demonstrativo = :demonstrativo
 
         JOIN public.usuario u
           ON u.id_usuario = p.id_usuario
@@ -59,6 +61,7 @@ import java.util.Optional;
 
         WHERE d.data = :data
           AND d.ativo = TRUE
+          AND d.demonstrativo = :demonstrativo
 
           AND (
               CAST(:clinicaId AS bigint) IS NULL
@@ -115,7 +118,8 @@ import java.util.Optional;
                 @Param("data") LocalDate data,
                 @Param("clinicaId") Long clinicaId,
                 @Param("especialidadeId") Long especialidadeId,
-                @Param("profissionalId") Long profissionalId
+                @Param("profissionalId") Long profissionalId,
+                @Param("demonstrativo") boolean demonstrativo
         );
 
         @Query(value = """

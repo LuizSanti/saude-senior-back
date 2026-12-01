@@ -22,7 +22,8 @@ public record AgendamentoResponse(
 
         OffsetDateTime criadoEm,
 
-        OffsetDateTime canceladoEm
+        OffsetDateTime canceladoEm,
 
+        boolean demonstrativo
 ) {
 }

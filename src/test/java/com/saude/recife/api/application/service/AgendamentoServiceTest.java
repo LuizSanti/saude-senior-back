@@ -6,6 +6,7 @@ import com.saude.recife.api.application.port.output.PacientePort;
 import com.saude.recife.api.application.port.output.ProfissionalPort;
 import com.saude.recife.api.application.port.output.UsuarioPort;
 import com.saude.recife.api.domain.exception.HorarioIndisponivelException;
+import com.saude.recife.api.domain.model.Agendamento;
 import com.saude.recife.api.domain.model.Disponibilidade;
 import com.saude.recife.api.domain.model.Paciente;
 import com.saude.recife.api.domain.model.TipoUsuario;
@@ -19,6 +20,7 @@ import java.time.ZoneId;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -86,5 +88,70 @@ class AgendamentoServiceTest {
                 () -> service.agendar(disponibilidadeId, email)
         );
         verify(agendamentoPort, never()).salvar(any());
+    }
+
+    @Test
+    void marksBookingAsDemonstrativeWhenItsAvailabilityIsDemonstrative() {
+        AgendamentoPort agendamentoPort = mock(AgendamentoPort.class);
+        DisponibilidadePort disponibilidadePort = mock(DisponibilidadePort.class);
+        UsuarioPort usuarioPort = mock(UsuarioPort.class);
+        PacientePort pacientePort = mock(PacientePort.class);
+        ProfissionalPort profissionalPort = mock(ProfissionalPort.class);
+        String email = "paciente@example.test";
+        long disponibilidadeId = 42L;
+        long usuarioId = 10L;
+        ZoneId zoneId = ZoneId.of("America/Recife");
+
+        when(usuarioPort.buscarPorEmail(email))
+                .thenReturn(Optional.of(new Usuario(
+                        usuarioId,
+                        "Paciente",
+                        email,
+                        "hash",
+                        null,
+                        TipoUsuario.PACIENTE,
+                        true,
+                        LocalDateTime.now()
+                )));
+        when(pacientePort.buscarPorUsuario(usuarioId))
+                .thenReturn(Optional.of(new Paciente(
+                        5L,
+                        "12345678901",
+                        LocalDate.of(1950, 1, 1),
+                        "F",
+                        null,
+                        usuarioId
+                )));
+        when(disponibilidadePort.buscarPorId(disponibilidadeId))
+                .thenReturn(Optional.of(new Disponibilidade(
+                        disponibilidadeId,
+                        7L,
+                        8L,
+                        9L,
+                        LocalDate.now(zoneId).plusDays(1),
+                        LocalTime.of(9, 0),
+                        LocalTime.of(9, 30),
+                        true,
+                        true
+                )));
+        when(disponibilidadePort.possuiAssociacoesValidas(disponibilidadeId))
+                .thenReturn(true);
+        when(agendamentoPort.existeConflitoProfissional(any(), any(), any()))
+                .thenReturn(false);
+        when(agendamentoPort.salvar(any()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        AgendamentoService service = new AgendamentoService(
+                agendamentoPort,
+                disponibilidadePort,
+                usuarioPort,
+                pacientePort,
+                profissionalPort,
+                zoneId
+        );
+
+        Agendamento agendamento = service.agendar(disponibilidadeId, email);
+
+        assertTrue(agendamento.isDemonstrativo());
     }
 }

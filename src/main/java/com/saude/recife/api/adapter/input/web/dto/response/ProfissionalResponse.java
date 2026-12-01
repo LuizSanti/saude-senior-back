@@ -8,6 +8,7 @@ public record ProfissionalResponse(
         String registroProfissional,
         String ufRegistro,
         boolean ativo,
+        boolean demonstrativo,
         Long idUsuario
 ) {
 }

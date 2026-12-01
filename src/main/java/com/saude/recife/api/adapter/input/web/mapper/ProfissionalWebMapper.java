@@ -27,6 +27,7 @@ public class ProfissionalWebMapper {
                 profissional.getRegistroProfissional(),
                 profissional.getUfRegistro(),
                 profissional.isAtivo(),
+                profissional.isDemonstrativo(),
                 profissional.getIdUsuario()
         );
     }

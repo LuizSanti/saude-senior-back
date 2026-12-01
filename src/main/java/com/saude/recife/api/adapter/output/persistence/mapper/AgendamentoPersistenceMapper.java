@@ -20,6 +20,7 @@ public class AgendamentoPersistenceMapper {
                 agendamento.getInicio(),
                 agendamento.getFim(),
                 agendamento.getStatus(),
+                agendamento.isDemonstrativo(),
                 agendamento.getCodigoConfirmacao(),
                 agendamento.getCriadoEm(),
                 agendamento.getCanceladoEm(),
@@ -43,7 +44,8 @@ public class AgendamentoPersistenceMapper {
                 entity.getCodigoConfirmacao(),
                 entity.getCriadoEm(),
                 entity.getCanceladoEm(),
-                entity.getMotivoCancelamento()
+                entity.getMotivoCancelamento(),
+                entity.isDemonstrativo()
         );
     }
 }

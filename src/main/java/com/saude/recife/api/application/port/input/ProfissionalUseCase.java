@@ -20,6 +20,8 @@ public interface ProfissionalUseCase {
 
     List<Profissional> listar();
 
+    List<Profissional> listar(boolean demonstrativo);
+
     Profissional atualizar(
             Long id,
             String cpf,

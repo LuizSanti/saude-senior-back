@@ -9,11 +9,21 @@ import java.util.List;
 import java.util.Optional;
 
 public interface DisponibilidadePort {
-    List<DisponibilidadeConsulta> consultar(
+    default List<DisponibilidadeConsulta> consultar(
             LocalDate data,
             Long clinicaId,
             Long especialidadeId,
             Long profissionalId
+    ) {
+        return consultar(data, clinicaId, especialidadeId, profissionalId, false);
+    }
+
+    List<DisponibilidadeConsulta> consultar(
+            LocalDate data,
+            Long clinicaId,
+            Long especialidadeId,
+            Long profissionalId,
+            boolean demonstrativo
     );
 
     boolean existeSobreposicao(

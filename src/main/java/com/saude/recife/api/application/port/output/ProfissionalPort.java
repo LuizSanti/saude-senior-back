@@ -15,6 +15,8 @@ public interface ProfissionalPort {
 
     List<Profissional> listar();
 
+    List<Profissional> listar(boolean demonstrativo);
+
     boolean existePorCpf(String cpf);
 
     boolean existePorUsuario(Long idUsuario);

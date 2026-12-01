@@ -47,6 +47,9 @@ public class AgendamentoEntity {
     @Column(name = "status", nullable = false)
     private StatusAgendamento status;
 
+    @Column(name = "demonstrativo", nullable = false)
+    private boolean demonstrativo;
+
     @Column(
             name = "codigo_confirmacao",
             nullable = false,

@@ -112,6 +112,11 @@ public class ProfissionalService
     }
 
     @Override
+    public List<Profissional> listar(boolean demonstrativo) {
+        return profissionalPort.listar(demonstrativo);
+    }
+
+    @Override
     public Profissional atualizar(
             Long id,
             String cpf,
@@ -160,6 +165,7 @@ public class ProfissionalService
                         registroProfissional,
                         ufRegistro,
                         existente.isAtivo(),
+                        existente.isDemonstrativo(),
                         existente.getIdUsuario()
                 );
 
@@ -179,6 +185,7 @@ public class ProfissionalService
                         existente.getRegistroProfissional(),
                         existente.getUfRegistro(),
                         false,
+                        existente.isDemonstrativo(),
                         existente.getIdUsuario()
                 );
 

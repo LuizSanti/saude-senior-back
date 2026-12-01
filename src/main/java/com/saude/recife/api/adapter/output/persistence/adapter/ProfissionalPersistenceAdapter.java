@@ -61,6 +61,14 @@ public class ProfissionalPersistenceAdapter
     }
 
     @Override
+    public List<Profissional> listar(boolean demonstrativo) {
+        return repository.findAllByDemonstrativo(demonstrativo)
+                .stream()
+                .map(mapper::paraDomain)
+                .toList();
+    }
+
+    @Override
     public boolean existePorCpf(String cpf) {
         return repository.existsByCpf(cpf);
     }

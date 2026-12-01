@@ -119,7 +119,8 @@ public class AgendamentoService
                         OffsetDateTime.now(zoneId),
 
                         null,
-                        null
+                        null,
+                        disponibilidade.isDemonstrativo()
                 );
 
         return agendamentoPort.salvar(agendamento);

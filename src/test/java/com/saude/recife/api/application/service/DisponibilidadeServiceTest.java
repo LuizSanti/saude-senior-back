@@ -60,14 +60,16 @@ class DisponibilidadeServiceTest {
                         3L,
                         "Dr. João",
                         4L,
-                        "Cardiologia"
+                        "Cardiologia",
+                        false
                 );
 
         when(disponibilidadePort.consultar(
                 data,
                 2L,
                 4L,
-                3L
+                3L,
+                false
         )).thenReturn(List.of(disponibilidade));
 
         DisponibilidadeService service =
@@ -97,7 +99,8 @@ class DisponibilidadeServiceTest {
                 data,
                 2L,
                 4L,
-                3L
+                3L,
+                false
         );
 
         verifyNoInteractions(agendamentoPort);

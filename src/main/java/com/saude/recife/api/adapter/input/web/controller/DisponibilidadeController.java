@@ -50,14 +50,18 @@ public class DisponibilidadeController {
             Long especialidadeId,
 
             @RequestParam(required = false)
-            Long profissionalId) {
+            Long profissionalId,
+
+            @RequestParam(defaultValue = "false")
+            boolean demonstrativo) {
 
         List<DisponibilidadeConsultaResponse> response =
                 useCase.consultar(
                                 data,
                                 clinicaId,
                                 especialidadeId,
-                                profissionalId
+                                profissionalId,
+                                demonstrativo
                         )
                         .stream()
                         .map(mapper::paraConsultaResponse)
