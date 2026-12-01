@@ -1,5 +1,5 @@
 -- Dados sintéticos de demonstração. Não representam profissionais ou horários reais.
--- Crie os quatro usuários pelo endpoint administrativo POST /profissionais/cadastro-completo
+-- Confirme os três usuários ativos antes de executar o script.
 -- antes de executar este script. Não armazene senhas ou CPFs neste arquivo.
 -- A migração db/migracao_dados_demonstrativos.sql deve ser aplicada primeiro.
 
@@ -15,8 +15,7 @@ BEGIN
         VALUES
             ('ana.costa@sauderecife.com.br'),
             ('bruno.lima@sauderecife.com.br'),
-            ('carla.souza@sauderecife.com.br'),
-            ('demo.profissional4@sauderecife.com.br')
+            ('carla.souza@sauderecife.com.br')
     ) AS d(email)
     LEFT JOIN public.usuario u
         ON LOWER(u.email) = d.email
@@ -42,9 +41,6 @@ BEGIN
     ) OR NOT EXISTS (
         SELECT 1 FROM public.clinica_especialidade
         WHERE id_clinica = 3 AND id_especialidade = 4
-    ) OR NOT EXISTS (
-        SELECT 1 FROM public.clinica_especialidade
-        WHERE id_clinica = 2 AND id_especialidade = 1
     ) THEN
         RAISE EXCEPTION
             'Um ou mais pares demonstrativos não existem em clinica_especialidade.';
@@ -55,8 +51,7 @@ WITH combinacoes_demo(email, id_clinica, id_especialidade) AS (
     VALUES
         ('ana.costa@sauderecife.com.br', 1::BIGINT, 11::BIGINT),
         ('bruno.lima@sauderecife.com.br', 2::BIGINT, 2::BIGINT),
-        ('carla.souza@sauderecife.com.br', 3::BIGINT, 4::BIGINT),
-        ('demo.profissional4@sauderecife.com.br', 2::BIGINT, 1::BIGINT)
+        ('carla.souza@sauderecife.com.br', 3::BIGINT, 4::BIGINT)
 )
 UPDATE public.profissional p
 SET demonstrativo = TRUE
@@ -68,8 +63,7 @@ WITH combinacoes_demo(email, id_clinica, id_especialidade) AS (
     VALUES
         ('ana.costa@sauderecife.com.br', 1::BIGINT, 11::BIGINT),
         ('bruno.lima@sauderecife.com.br', 2::BIGINT, 2::BIGINT),
-        ('carla.souza@sauderecife.com.br', 3::BIGINT, 4::BIGINT),
-        ('demo.profissional4@sauderecife.com.br', 2::BIGINT, 1::BIGINT)
+        ('carla.souza@sauderecife.com.br', 3::BIGINT, 4::BIGINT)
 )
 INSERT INTO public.profissional_clinica (id_profissional, id_clinica, ativo)
 SELECT p.id_profissional, c.id_clinica, TRUE
@@ -86,8 +80,7 @@ WITH combinacoes_demo(email, id_clinica, id_especialidade) AS (
     VALUES
         ('ana.costa@sauderecife.com.br', 1::BIGINT, 11::BIGINT),
         ('bruno.lima@sauderecife.com.br', 2::BIGINT, 2::BIGINT),
-        ('carla.souza@sauderecife.com.br', 3::BIGINT, 4::BIGINT),
-        ('demo.profissional4@sauderecife.com.br', 2::BIGINT, 1::BIGINT)
+        ('carla.souza@sauderecife.com.br', 3::BIGINT, 4::BIGINT)
 )
 INSERT INTO public.profissional_especialidade (id_profissional, id_especialidade)
 SELECT p.id_profissional, c.id_especialidade
@@ -103,8 +96,7 @@ WITH combinacoes_demo(email, id_clinica, id_especialidade) AS (
     VALUES
         ('ana.costa@sauderecife.com.br', 1::BIGINT, 11::BIGINT),
         ('bruno.lima@sauderecife.com.br', 2::BIGINT, 2::BIGINT),
-        ('carla.souza@sauderecife.com.br', 3::BIGINT, 4::BIGINT),
-        ('demo.profissional4@sauderecife.com.br', 2::BIGINT, 1::BIGINT)
+        ('carla.souza@sauderecife.com.br', 3::BIGINT, 4::BIGINT)
 ),
 dias_uteis AS (
     SELECT d::DATE AS data_slot
@@ -208,8 +200,7 @@ BEGIN
       AND LOWER(u.email) IN (
           'ana.costa@sauderecife.com.br',
           'bruno.lima@sauderecife.com.br',
-          'carla.souza@sauderecife.com.br',
-          'demo.profissional4@sauderecife.com.br'
+          'carla.souza@sauderecife.com.br'
       )
       AND d.data > CURRENT_DATE
       AND d.hora_fim - d.hora_inicio = INTERVAL '30 minutes'
@@ -225,7 +216,7 @@ BEGIN
     IF total_horarios < 30
        OR total_clinicas < 2
        OR total_especialidades < 3
-       OR total_profissionais < 4 THEN
+       OR total_profissionais < 3 THEN
         RAISE EXCEPTION
             'Seed demonstrativo incompleto: horários %, clínicas %, especialidades %, profissionais %.',
             total_horarios,

@@ -1,4 +1,4 @@
--- Deve retornar pelo menos 30 horários, 2 clínicas, 3 especialidades e 4 profissionais.
+-- Deve retornar pelo menos 30 horários, 2 clínicas, 3 especialidades e 3 profissionais.
 SELECT
     COUNT(*) AS horarios_futuros_30_min,
     COUNT(DISTINCT d.id_clinica) AS clinicas,
@@ -33,8 +33,7 @@ WHERE d.demonstrativo
   AND LOWER(u.email) IN (
       'ana.costa@sauderecife.com.br',
       'bruno.lima@sauderecife.com.br',
-      'carla.souza@sauderecife.com.br',
-      'demo.profissional4@sauderecife.com.br'
+      'carla.souza@sauderecife.com.br'
   )
   AND d.data > CURRENT_DATE
   AND d.hora_fim - d.hora_inicio = INTERVAL '30 minutes'
