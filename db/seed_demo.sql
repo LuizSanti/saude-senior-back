@@ -1,6 +1,5 @@
 -- Dados sintéticos de demonstração. Não representam profissionais ou horários reais.
--- Confirme os três usuários ativos antes de executar o script.
--- antes de executar este script. Não armazene senhas ou CPFs neste arquivo.
+-- Confirme os três usuários ativos antes de executar o script. Não armazene senhas ou CPFs neste arquivo.
 -- A migração db/migracao_dados_demonstrativos.sql deve ser aplicada primeiro.
 
 BEGIN;
@@ -102,7 +101,7 @@ dias_uteis AS (
     SELECT d::DATE AS data_slot
     FROM generate_series(
         CURRENT_DATE + 1,
-        CURRENT_DATE + 30,
+        CURRENT_DATE + 60,
         INTERVAL '1 day'
     ) AS d
     WHERE EXTRACT(ISODOW FROM d) BETWEEN 1 AND 5
