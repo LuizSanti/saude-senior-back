@@ -13,6 +13,7 @@ public record DisponibilidadeConsultaResponse(
         Long profissionalId,
         String profissionalNome,
         Long especialidadeId,
-        String especialidadeNome
+        String especialidadeNome,
+        boolean demonstrativo
 ) {
 }

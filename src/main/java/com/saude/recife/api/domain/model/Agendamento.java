@@ -18,6 +18,7 @@ public class Agendamento {
     private OffsetDateTime fim;
 
     private StatusAgendamento status;
+    private boolean demonstrativo;
 
     private String codigoConfirmacao;
 
@@ -40,6 +41,39 @@ public class Agendamento {
             OffsetDateTime criadoEm,
             OffsetDateTime canceladoEm,
             String motivoCancelamento) {
+        this(
+                id,
+                idPaciente,
+                idProfissional,
+                idClinica,
+                idEspecialidade,
+                idGrade,
+                inicio,
+                fim,
+                status,
+                codigoConfirmacao,
+                criadoEm,
+                canceladoEm,
+                motivoCancelamento,
+                false
+        );
+    }
+
+    public Agendamento(
+            Long id,
+            Long idPaciente,
+            Long idProfissional,
+            Long idClinica,
+            Long idEspecialidade,
+            Long idGrade,
+            OffsetDateTime inicio,
+            OffsetDateTime fim,
+            StatusAgendamento status,
+            String codigoConfirmacao,
+            OffsetDateTime criadoEm,
+            OffsetDateTime canceladoEm,
+            String motivoCancelamento,
+            boolean demonstrativo) {
 
         this.id = id;
         this.idPaciente = idPaciente;
@@ -50,6 +84,7 @@ public class Agendamento {
         this.inicio = inicio;
         this.fim = fim;
         this.status = status;
+        this.demonstrativo = demonstrativo;
         this.codigoConfirmacao = codigoConfirmacao;
         this.criadoEm = criadoEm;
         this.canceladoEm = canceladoEm;
@@ -143,6 +178,10 @@ public class Agendamento {
 
     public StatusAgendamento getStatus() {
         return status;
+    }
+
+    public boolean isDemonstrativo() {
+        return demonstrativo;
     }
 
     public String getCodigoConfirmacao() {

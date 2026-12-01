@@ -23,6 +23,14 @@ A primeira entrega contempla o MVP Web (PWA), o backend e o banco de dados. A se
 - **Hospedagem do backend:** Render
 - **Hospedagem do front-end:** Vercel
 
+## Demonstração de agendamento com a API
+
+Os registros sintéticos usam `demonstrativo = true` em profissionais, disponibilidades e agendamentos. As consultas operacionais omitem esses dados por padrão. A demonstração os solicita explicitamente com `GET /profissionais?demonstrativo=true` e `GET /disponibilidades?data=AAAA-MM-DD&demonstrativo=true`.
+
+Para preparar um banco existente, aplique `db/migracao_dados_demonstrativos.sql`, crie as quatro contas de profissional com acesso administrativo (incluindo `demo.profissional4@sauderecife.com.br`) e então execute `db/seed_demo.sql`. O seed verifica os vínculos, datas futuras, quantidade mínima e ausência de sobreposição; se faltar uma conta ou vínculo, a transação falha. `db/verificar_seed_demo.sql` confere os critérios. Crie as contas pela API para que as senhas sejam armazenadas pelo fluxo normal, nunca em SQL.
+
+Agendamentos feitos a partir desses horários recebem a mesma marca demonstrativa e não aparecem nas listas normais do paciente, profissional ou administração. A resposta da criação ainda inclui o código de confirmação para validar o fluxo. Em produção, aplique a migração antes de publicar a versão da API que exige as novas colunas; só depois execute o seed. Revise e teste os scripts em um ambiente não produtivo antes de aplicá-los ao banco de produção.
+
 ## Estrutura do projeto
 
 ```text
@@ -33,6 +41,9 @@ saude-recife-back/
 ├── db/
 │   ├── schema.sql
 │   ├── seed.sql
+│   ├── seed_demo.sql
+│   ├── migracao_dados_demonstrativos.sql
+│   ├── verificar_seed_demo.sql
 │   ├── dev_demo_disponibilidade.sql
 │   ├── scrum15_disponibilidade.sql
 │   ├── agenda.sql

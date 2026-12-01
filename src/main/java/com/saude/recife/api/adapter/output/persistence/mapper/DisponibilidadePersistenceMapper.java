@@ -18,7 +18,8 @@ public class DisponibilidadePersistenceMapper {
                 entity.getData(),
                 entity.getHoraInicio(),
                 entity.getHoraFim(),
-                entity.isAtivo()
+                entity.isAtivo(),
+                entity.isDemonstrativo()
         );
     }
 }

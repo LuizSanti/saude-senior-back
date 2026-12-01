@@ -33,13 +33,15 @@ public class DisponibilidadePersistenceAdapter
             LocalDate data,
             Long clinicaId,
             Long especialidadeId,
-            Long profissionalId) {
+            Long profissionalId,
+            boolean demonstrativo) {
 
         return repository.consultar(
                         data,
                         clinicaId,
                         especialidadeId,
-                        profissionalId
+                        profissionalId,
+                        demonstrativo
                 )
                 .stream()
                 .map(projection -> new DisponibilidadeConsulta(
@@ -52,7 +54,8 @@ public class DisponibilidadePersistenceAdapter
                         projection.getProfissionalId(),
                         projection.getProfissionalNome(),
                         projection.getEspecialidadeId(),
-                        projection.getEspecialidadeNome()
+                        projection.getEspecialidadeNome(),
+                        projection.getDemonstrativo()
                 ))
                 .toList();
     }
@@ -111,7 +114,8 @@ public class DisponibilidadePersistenceAdapter
                 disponibilidade.getData(),
                 disponibilidade.getHoraInicio(),
                 disponibilidade.getHoraFim(),
-                disponibilidade.isAtivo()
+                disponibilidade.isAtivo(),
+                disponibilidade.isDemonstrativo()
         );
         return mapper.paraDomain(repository.save(entity));
     }
@@ -128,7 +132,8 @@ public class DisponibilidadePersistenceAdapter
                                         disponibilidade.getData(),
                                         disponibilidade.getHoraInicio(),
                                         disponibilidade.getHoraFim(),
-                                        disponibilidade.isAtivo()
+                                        disponibilidade.isAtivo(),
+                                        disponibilidade.isDemonstrativo()
                                 ))
                                 .toList()
                 )

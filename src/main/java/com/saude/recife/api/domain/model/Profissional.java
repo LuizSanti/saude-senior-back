@@ -8,6 +8,7 @@ public class Profissional {
     private String registroProfissional;
     private String ufRegistro;
     private boolean ativo;
+    private boolean demonstrativo;
     private Long idUsuario;
 
     public Profissional(
@@ -18,6 +19,18 @@ public class Profissional {
             String ufRegistro,
             boolean ativo,
             Long idUsuario) {
+        this(id, cpf, conselho, registroProfissional, ufRegistro, ativo, false, idUsuario);
+    }
+
+    public Profissional(
+            Long id,
+            String cpf,
+            String conselho,
+            String registroProfissional,
+            String ufRegistro,
+            boolean ativo,
+            boolean demonstrativo,
+            Long idUsuario) {
 
         this.id = id;
         this.cpf = cpf;
@@ -25,6 +38,7 @@ public class Profissional {
         this.registroProfissional = registroProfissional;
         this.ufRegistro = ufRegistro;
         this.ativo = ativo;
+        this.demonstrativo = demonstrativo;
         this.idUsuario = idUsuario;
     }
 
@@ -50,6 +64,10 @@ public class Profissional {
 
     public boolean isAtivo() {
         return ativo;
+    }
+
+    public boolean isDemonstrativo() {
+        return demonstrativo;
     }
 
     public Long getIdUsuario() {

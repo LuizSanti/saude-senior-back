@@ -58,7 +58,7 @@ public class AgendamentoPersistenceAdapter
             Long idPaciente) {
 
         return repository
-                .findByIdPacienteOrderByInicioDesc(
+                .findByIdPacienteAndDemonstrativoFalseOrderByInicioDesc(
                         idPaciente
                 )
                 .stream()
@@ -79,7 +79,7 @@ public class AgendamentoPersistenceAdapter
     @Override
     public List<Agendamento> listarPorProfissional(Long idProfissional) {
         return repository
-                .findByIdProfissionalOrderByInicioAsc(idProfissional)
+                .findByIdProfissionalAndDemonstrativoFalseOrderByInicioAsc(idProfissional)
                 .stream()
                 .map(mapper::paraDomain)
                 .toList();

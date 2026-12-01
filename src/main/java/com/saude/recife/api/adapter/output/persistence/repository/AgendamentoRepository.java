@@ -21,7 +21,7 @@ public interface AgendamentoRepository
     );
 
     List<AgendamentoEntity>
-    findByIdPacienteOrderByInicioDesc(
+    findByIdPacienteAndDemonstrativoFalseOrderByInicioDesc(
             Long idPaciente
     );
 
@@ -30,7 +30,7 @@ public interface AgendamentoRepository
             Long idProfissional
     );
 
-    List<AgendamentoEntity> findByIdProfissionalOrderByInicioAsc(
+    List<AgendamentoEntity> findByIdProfissionalAndDemonstrativoFalseOrderByInicioAsc(
             Long idProfissional
     );
 
@@ -58,6 +58,7 @@ public interface AgendamentoRepository
           AND usuarioProfissional.id = profissional.idUsuario
           AND clinica.id = a.idClinica
           AND especialidade.id = a.idEspecialidade
+          AND a.demonstrativo = false
         ORDER BY a.inicio DESC
         """)
     List<AgendamentoPainelProjection> listarPainel();
@@ -87,6 +88,7 @@ public interface AgendamentoRepository
           AND clinica.id = a.idClinica
           AND especialidade.id = a.idEspecialidade
           AND a.idProfissional = :idProfissional
+          AND a.demonstrativo = false
         ORDER BY a.inicio DESC
         """)
     List<AgendamentoPainelProjection> listarPainelPorProfissional(

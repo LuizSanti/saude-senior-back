@@ -64,13 +64,15 @@ public class DisponibilidadeService
             LocalDate data,
             Long clinicaId,
             Long especialidadeId,
-            Long profissionalId) {
+            Long profissionalId,
+            boolean demonstrativo) {
 
         return disponibilidadePort.consultar(
                 data,
                 clinicaId,
                 especialidadeId,
-                profissionalId
+                profissionalId,
+                demonstrativo
         );
     }
 
@@ -142,7 +144,8 @@ public class DisponibilidadeService
                     data,
                     inicioHorario,
                     fimHorario,
-                    true
+                    true,
+                    profissional.isDemonstrativo()
             ));
             inicioHorario = fimHorario;
         }
@@ -165,7 +168,8 @@ public class DisponibilidadeService
                     existente.getData(),
                     existente.getHoraInicio(),
                     existente.getHoraFim(),
-                    false
+                    false,
+                    existente.isDemonstrativo()
             ));
         }
     }
