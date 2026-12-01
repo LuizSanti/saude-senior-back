@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import com.saude.recife.api.adapter.input.web.dto.response.DisponibilidadeConsultaResponse;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -36,7 +37,7 @@ public class DisponibilidadeController {
     }
 
     @GetMapping
-    public ResponseEntity<List<DisponibilidadeResponse>> consultar(
+    public ResponseEntity<List<DisponibilidadeConsultaResponse>> consultar(
 
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
@@ -51,7 +52,7 @@ public class DisponibilidadeController {
             @RequestParam(required = false)
             Long profissionalId) {
 
-        List<DisponibilidadeResponse> response =
+        List<DisponibilidadeConsultaResponse> response =
                 useCase.consultar(
                                 data,
                                 clinicaId,
@@ -59,7 +60,7 @@ public class DisponibilidadeController {
                                 profissionalId
                         )
                         .stream()
-                        .map(mapper::paraResponse)
+                        .map(mapper::paraConsultaResponse)
                         .toList();
 
         return ResponseEntity.ok(response);
