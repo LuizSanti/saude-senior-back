@@ -70,6 +70,9 @@ public class ProfissionalEntity {
     )
     private boolean ativo;
 
+    @Column(name = "demonstrativo", nullable = false)
+    private boolean demonstrativo;
+
     @Column(
             name = "id_usuario",
             nullable = false,

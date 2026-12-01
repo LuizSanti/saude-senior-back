@@ -20,7 +20,8 @@ public class DisponibilidadeWebMapper {
                 disponibilidade.getData(),
                 disponibilidade.getHoraInicio(),
                 disponibilidade.getHoraFim(),
-                disponibilidade.isAtivo()
+                disponibilidade.isAtivo(),
+                disponibilidade.isDemonstrativo()
         );
     }
 
@@ -37,7 +38,8 @@ public class DisponibilidadeWebMapper {
                 disponibilidade.profissionalId(),
                 disponibilidade.profissionalNome(),
                 disponibilidade.especialidadeId(),
-                disponibilidade.especialidadeNome()
+                disponibilidade.especialidadeNome(),
+                disponibilidade.demonstrativo()
         );
     }
 }

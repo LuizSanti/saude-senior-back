@@ -11,6 +11,7 @@ public record DisponibilidadeResponse(
         LocalDate data,
         LocalTime horaInicio,
         LocalTime horaFim,
-        boolean ativo
+        boolean ativo,
+        boolean demonstrativo
 ) {
 }

@@ -20,7 +20,8 @@ public class AgendamentoWebMapper {
                 agendamento.getInicio(),
                 agendamento.getFim(),
                 agendamento.getCriadoEm(),
-                agendamento.getCanceladoEm()
+                agendamento.getCanceladoEm(),
+                agendamento.isDemonstrativo()
         );
     }
 }

@@ -40,6 +40,9 @@ public class DisponibilidadeEntity {
     @Column(name = "ativo", nullable = false)
     private boolean ativo;
 
+    @Column(name = "demonstrativo", nullable = false)
+    private boolean demonstrativo;
+
     public DisponibilidadeEntity() {
     }
 
@@ -52,6 +55,19 @@ public class DisponibilidadeEntity {
             LocalTime horaInicio,
             LocalTime horaFim,
             boolean ativo) {
+        this(id, idProfissional, idClinica, idEspecialidade, data, horaInicio, horaFim, ativo, false);
+    }
+
+    public DisponibilidadeEntity(
+            Long id,
+            Long idProfissional,
+            Long idClinica,
+            Long idEspecialidade,
+            LocalDate data,
+            LocalTime horaInicio,
+            LocalTime horaFim,
+            boolean ativo,
+            boolean demonstrativo) {
         this.id = id;
         this.idProfissional = idProfissional;
         this.idClinica = idClinica;
@@ -60,6 +76,7 @@ public class DisponibilidadeEntity {
         this.horaInicio = horaInicio;
         this.horaFim = horaFim;
         this.ativo = ativo;
+        this.demonstrativo = demonstrativo;
     }
 
     public Long getId() {
@@ -92,6 +109,10 @@ public class DisponibilidadeEntity {
 
     public boolean isAtivo() {
         return ativo;
+    }
+
+    public boolean isDemonstrativo() {
+        return demonstrativo;
     }
 
     public void desativar() {

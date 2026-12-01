@@ -12,6 +12,7 @@ public class Disponibilidade {
     private final LocalTime horaInicio;
     private final LocalTime horaFim;
     private final boolean ativo;
+    private final boolean demonstrativo;
 
     public Disponibilidade(
             Long id,
@@ -22,6 +23,19 @@ public class Disponibilidade {
             LocalTime horaInicio,
             LocalTime horaFim,
             boolean ativo) {
+        this(id, idProfissional, idClinica, idEspecialidade, data, horaInicio, horaFim, ativo, false);
+    }
+
+    public Disponibilidade(
+            Long id,
+            Long idProfissional,
+            Long idClinica,
+            Long idEspecialidade,
+            LocalDate data,
+            LocalTime horaInicio,
+            LocalTime horaFim,
+            boolean ativo,
+            boolean demonstrativo) {
 
         this.id = id;
         this.idProfissional = idProfissional;
@@ -31,6 +45,7 @@ public class Disponibilidade {
         this.horaInicio = horaInicio;
         this.horaFim = horaFim;
         this.ativo = ativo;
+        this.demonstrativo = demonstrativo;
     }
 
     public Long getId() {
@@ -63,5 +78,9 @@ public class Disponibilidade {
 
     public boolean isAtivo() {
         return ativo;
+    }
+
+    public boolean isDemonstrativo() {
+        return demonstrativo;
     }
 }

@@ -88,6 +88,7 @@ CREATE TABLE public.profissional (
     registro_profissional character varying(20) NOT NULL,
     uf_registro character(2) NOT NULL,
     ativo boolean DEFAULT true NOT NULL,
+    demonstrativo boolean DEFAULT false NOT NULL,
     id_usuario bigint NOT NULL
 );
 
@@ -241,6 +242,7 @@ CREATE TABLE IF NOT EXISTS public.disponibilidade (
       hora_fim TIME NOT NULL,
 
       ativo BOOLEAN DEFAULT TRUE NOT NULL,
+      demonstrativo BOOLEAN DEFAULT FALSE NOT NULL,
 
       CONSTRAINT disponibilidade_horario_valido
       CHECK (hora_inicio < hora_fim),

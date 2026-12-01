@@ -24,4 +24,6 @@ public interface DisponibilidadeDetalhadaProjection {
     Long getEspecialidadeId();
 
     String getEspecialidadeNome();
+
+    boolean getDemonstrativo();
 }
