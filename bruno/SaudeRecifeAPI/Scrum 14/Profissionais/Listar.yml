@@ -8,7 +8,7 @@ http:
   url: http://localhost:8080/profissionais
   auth:
     type: bearer
-    token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwcm9maXNzaW9uYWxAc2F1ZGUuY29tIiwiaWQiOjIsInRpcG9Vc3VhcmlvIjoiUFJPRklTU0lPTkFMIiwiaWF0IjoxNzkxMjMwMTEzLCJleHAiOjE3OTEzMTY1MTN9.MPK2klEioNe61yTP5LEvXYLtWZy4J2kY8sYlNED2PW57SPdqa10cSe5LG58HP6K47oZq9hR6LH_QcSbkmkaVAA
+    token: {{token}}
 
 settings:
   encodeUrl: true
