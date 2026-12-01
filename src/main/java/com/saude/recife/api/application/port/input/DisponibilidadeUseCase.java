@@ -1,13 +1,14 @@
 package com.saude.recife.api.application.port.input;
 
 import com.saude.recife.api.domain.model.Disponibilidade;
+import com.saude.recife.api.domain.model.DisponibilidadeConsulta;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.time.LocalTime;
 
 public interface DisponibilidadeUseCase {
-    List<Disponibilidade> consultar(
+    List<DisponibilidadeConsulta> consultar(
             LocalDate data,
             Long clinicaId,
             Long especialidadeId,

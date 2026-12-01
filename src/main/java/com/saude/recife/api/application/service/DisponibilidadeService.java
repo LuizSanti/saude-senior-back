@@ -19,6 +19,7 @@ import com.saude.recife.api.domain.model.Disponibilidade;
 import com.saude.recife.api.domain.model.Profissional;
 import com.saude.recife.api.domain.model.TipoUsuario;
 import com.saude.recife.api.domain.model.Usuario;
+import com.saude.recife.api.domain.model.DisponibilidadeConsulta;
 
 import java.time.LocalDate;
 import java.time.Duration;
@@ -59,31 +60,18 @@ public class DisponibilidadeService
     }
 
     @Override
-    public List<Disponibilidade> consultar(
+    public List<DisponibilidadeConsulta> consultar(
             LocalDate data,
             Long clinicaId,
             Long especialidadeId,
             Long profissionalId) {
 
         return disponibilidadePort.consultar(
-                        data,
-                        clinicaId,
-                        especialidadeId,
-                        profissionalId
-                )
-                .stream()
-                .filter(disponibilidade -> !agendamentoPort.existeConflitoProfissional(
-                        disponibilidade.getIdProfissional(),
-                        disponibilidade.getData()
-                                .atTime(disponibilidade.getHoraInicio())
-                                .atZone(zoneId)
-                                .toOffsetDateTime(),
-                        disponibilidade.getData()
-                                .atTime(disponibilidade.getHoraFim())
-                                .atZone(zoneId)
-                                .toOffsetDateTime()
-                ))
-                .toList();
+                data,
+                clinicaId,
+                especialidadeId,
+                profissionalId
+        );
     }
 
     @Override
