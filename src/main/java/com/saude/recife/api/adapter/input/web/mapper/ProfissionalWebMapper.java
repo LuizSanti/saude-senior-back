@@ -22,7 +22,6 @@ public class ProfissionalWebMapper {
         return new ProfissionalResponse(
                 profissional.getId(),
                 usuario.getNome(),
-                profissional.getCpf(),
                 profissional.getConselho(),
                 profissional.getRegistroProfissional(),
                 profissional.getUfRegistro(),
