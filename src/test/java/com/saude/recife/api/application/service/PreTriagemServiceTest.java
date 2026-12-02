@@ -200,7 +200,9 @@ class PreTriagemServiceTest {
         );
 
         assertTrue(resultado.especialidades().isEmpty());
-        assertTrue(resultado.resumo().contains("Não foi possível relacionar"));
+        assertTrue(resultado.resumo().contains(
+                "Não conseguimos identificar uma especialidade adequada com segurança"
+        ));
         assertEquals(OrigemPreTriagem.FALLBACK, resultado.origem());
     }
 
