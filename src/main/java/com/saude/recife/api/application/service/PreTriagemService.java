@@ -22,6 +22,8 @@ import com.saude.recife.api.domain.model.ResultadoPreTriagem;
 import com.saude.recife.api.domain.model.SugestaoPreTriagemIA;
 import com.saude.recife.api.domain.model.TipoUsuario;
 import com.saude.recife.api.domain.model.Usuario;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.text.Normalizer;
 import java.time.OffsetDateTime;
@@ -35,6 +37,8 @@ import java.util.Set;
 
 public class PreTriagemService implements PreTriagemUseCase {
 
+    private static final Logger LOGGER =
+            LoggerFactory.getLogger(PreTriagemService.class);
     private static final String AVISO_PADRAO =
             "Esta é uma orientação inicial e não substitui avaliação de um profissional de saúde.";
     private static final String AVISO_URGENTE =
@@ -42,8 +46,9 @@ public class PreTriagemService implements PreTriagemUseCase {
     private static final String RESUMO_URGENTE =
             "Os sintomas informados podem exigir avaliação imediata. Procure um serviço de urgência agora.";
     private static final String RESUMO_SEM_ESPECIALIDADE =
-            "Não foi possível relacionar os sintomas às especialidades disponíveis no catálogo. "
-                    + "Procure uma unidade de saúde para avaliação profissional.";
+            "Não conseguimos identificar uma especialidade adequada com segurança a partir "
+                    + "das informações fornecidas. Você pode tentar descrever os sintomas de "
+                    + "outra forma ou consultar as especialidades disponíveis.";
 
     private static final List<String> SINAIS_DE_ALERTA = List.of(
             "dor no peito",
@@ -120,9 +125,15 @@ public class PreTriagemService implements PreTriagemUseCase {
 
         if (!possuiSinalDeAlerta(entrada)) {
             try {
-                sugestaoIa = Optional.ofNullable(
-                        iaTriagemPort.sugerir(entrada, catalogo)
-                );
+                SugestaoPreTriagemIA sugestao =
+                        iaTriagemPort.sugerir(entrada, catalogo);
+                if (sugestao == null) {
+                    LOGGER.warn(
+                            "Provedor de IA da pré-triagem retornou resposta vazia; usando fallback."
+                    );
+                } else {
+                    sugestaoIa = Optional.of(sugestao);
+                }
             } catch (PreTriagemIaIndisponivelException ignored) {
                 // A indisponibilidade da IA faz parte do fluxo de fallback.
             }
@@ -193,6 +204,9 @@ public class PreTriagemService implements PreTriagemUseCase {
                 || sugestao.resumo().isBlank()
                 || sugestao.resumo().length() > 1000
                 || sugestao.especialidadesIds() == null) {
+            LOGGER.warn(
+                    "Resposta da IA de pré-triagem não passou na validação; usando fallback."
+            );
             return Optional.empty();
         }
 
@@ -201,6 +215,9 @@ public class PreTriagemService implements PreTriagemUseCase {
                 .filter(especialidade -> idsPermitidos.contains(especialidade.getId()))
                 .toList();
         if (encontradas.isEmpty()) {
+            LOGGER.warn(
+                    "IA de pré-triagem não sugeriu especialidade ativa do catálogo; usando fallback."
+            );
             return Optional.empty();
         }
 
