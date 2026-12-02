@@ -51,6 +51,8 @@ public class SecurityConfig {
                         .requestMatchers("/agendamentos/admin/**").hasRole("ADMIN")
                         .requestMatchers("/disponibilidades/profissional/**").hasRole("PROFISSIONAL")
                         .requestMatchers("/pacientes/me/**").hasRole("PACIENTE")
+                        .requestMatchers(HttpMethod.POST, "/pre-triagens", "/pre-triagens/**")
+                        .hasRole("PACIENTE")
 
                         // Escrita em cadastros: somente ADMIN
                         .requestMatchers(HttpMethod.POST, "/clinicas/**", "/profissionais/**", "/especialidades/**").hasRole("ADMIN")

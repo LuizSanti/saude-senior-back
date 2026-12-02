@@ -1,0 +1,29 @@
+especialidade_catalogo;palavras_chave_normalizadas;observacao
+alergia dermatologica;coceira na pele|manchas vermelhas|urticaria;Sintomas de pele possivelmente alérgicos
+alergia respiratoria;espirros|coriza|nariz entupido|rinite;Sintomas respiratórios alérgicos
+assistencia social;sem apoio familiar|dificuldade para acessar tratamento|preciso de apoio social|dificuldade para conseguir medicamentos;Necessidade de apoio social ou acesso ao cuidado
+cardiologia;palpitacao|pressao alta|coracao acelerado|desmaio|dor no peito|aperto no peito;Dor no peito também aciona orientação de urgência
+colonoscopia;colonoscopia solicitada|pedido de colonoscopia;Somente quando o paciente relata exame previamente solicitado
+ecocardiograma;ecocardiograma solicitado|pedido de ecocardiograma|solicitou ecocardiograma;Somente quando o paciente relata exame previamente solicitado
+endocrinologia;diabetes|glicose alta|tireoide|hormonio;Questões relacionadas a glicemia ou tireoide
+endoscopia;endoscopia solicitada|pedido de endoscopia;Somente quando o paciente relata exame previamente solicitado
+enfermagem (estomatologia);afta na lingua|ferida na boca|lesao na lingua|aftas;Lesões e cuidados da cavidade oral
+ergometria;ergometria solicitada|teste ergometrico solicitado|pedido de ergometria|pediu teste ergometrico;Somente quando o paciente relata exame previamente solicitado
+fisioterapia;dor muscular|reabilitacao|recuperar movimento;Reabilitação musculoesquelética
+fisioterapia respiratória infantil;fisioterapia respiratoria infantil|encaminhamento para fisioterapia respiratoria infantil;Somente para acompanhamento/encaminhamento infantil, não para falta de ar aguda
+fonoaudiologia;rouquidao|dificuldade para engolir|atraso na fala|gagueira|perda da voz;Voz, fala e deglutição
+imunologia para alergias;investigar alergia|alergia recorrente|reacao alergica grave;A reação grave também aciona orientação de urgência
+nefrologia;doenca renal|urina espumosa|inchaco nas pernas;Questões relacionadas aos rins
+neurologia;enxaqueca|dor de cabeca|formigamento|tontura|convulsao|fala enrolada|fraqueza de um lado do corpo|rosto torto;Convulsão e sinais neurológicos súbitos também acionam orientação de urgência
+nutricao;orientacao alimentar|orientacao nutricional|perda de peso sem explicacao|alimentacao;Orientação alimentar ou perda de peso sem explicação
+ortopedia;dor persistente no joelho|dor no joelho|dor no ombro|dor nas costas|dor na coluna|dor nas articulacoes|fratura|torcao;Queixas musculoesqueléticas
+pneumologia;tosse|falta de ar|me falta o ar|chiado no peito|respiracao;Falta de ar também aciona orientação de urgência
+psicologia;estresse|ansiedade leve|sobrecarga emocional;Sofrimento emocional sem sinais de alerta
+psicoterapia;quero fazer psicoterapia|quero fazer terapia|psicoterapia|luto;Busca de psicoterapia
+psiquiatria;insonia|to sem dormir|nao consigo dormir|crise de panico|ansiedade intensa;Sintomas persistentes ou intensos de saúde mental
+radiologia;raio-x solicitado|radiografia solicitada|exame de imagem solicitado|solicitou uma radiografia;Somente quando o paciente relata exame previamente solicitado
+reumatologia;rigidez nas articulacoes pela manha|dor articular persistente|dor em varias articulacoes;Dor articular persistente
+terapia ocupacional;dificuldade para vestir-se|dificuldade para se vestir|dificuldade nas atividades do dia a dia|atividades diarias;Limitações nas atividades diárias
+teste alergico inalante e contato;teste alergico inalante|teste alergico de contato|pedido de teste alergico;Somente quando o paciente relata exame previamente solicitado
+ultrassonografia;ultrassonografia solicitada|pedido de ultrassom;Somente quando o paciente relata exame previamente solicitado
+urologia;ardor ao urinar|dor ao urinar|dificuldade para urinar|sangue na urina;Sintomas urinários
