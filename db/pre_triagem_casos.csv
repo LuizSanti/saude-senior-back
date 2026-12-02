@@ -1,0 +1,31 @@
+id;descricao;duracao;intensidade;faixa_etaria;especialidades_esperadas;especialidades_aceitaveis;nivel_prioridade
+01;Estou com coceira na pele e manchas vermelhas no braço;há três dias;2;45 a 59 anos;alergia dermatologica;alergia dermatologica|imunologia para alergias;BAIXA
+02;Tenho espirros, coriza e nariz entupido quase toda manhã;há duas semanas;2;30 a 44 anos;alergia respiratoria;alergia respiratoria|imunologia para alergias;BAIXA
+03;Estou sem apoio familiar e com dificuldade para conseguir medicamentos;há um mês;2;60 a 74 anos;assistencia social;assistencia social;BAIXA
+04;Sinto palpitação e o coração acelerado algumas vezes, sem dor no peito;há uma semana;2;60 a 74 anos;cardiologia;cardiologia;BAIXA
+05;Tenho uma colonoscopia solicitada pelo médico e quero saber onde realizar;há um dia;2;60 a 74 anos;colonoscopia;colonoscopia;BAIXA
+06;Meu médico solicitou ecocardiograma e quero localizar o serviço;há um dia;2;60 a 74 anos;ecocardiograma;ecocardiograma;BAIXA
+07;Minha glicose está alta nos exames e preciso acompanhar a tireoide;há três semanas;2;45 a 59 anos;endocrinologia;endocrinologia;BAIXA
+08;Tenho azia recorrente e uma endoscopia solicitada pelo médico;há duas semanas;2;45 a 59 anos;endoscopia;endoscopia;BAIXA
+09;Estou com aftas e uma ferida na língua que não melhora;há cinco dias;2;30 a 44 anos;enfermagem (estomatologia);enfermagem (estomatologia);BAIXA
+10;Meu cardiologista pediu teste ergométrico e preciso encontrar onde fazer;há um dia;2;60 a 74 anos;ergometria;ergometria;BAIXA
+11;Tenho dor persistente no joelho há semanas, rigidez nas articulações pela manhã e dificuldade para se vestir. Quero reabilitação;há seis semanas;3;60 a 74 anos;fisioterapia|ortopedia|reumatologia|terapia ocupacional;fisioterapia|ortopedia|reumatologia|terapia ocupacional;BAIXA
+12;Meu filho recebeu encaminhamento para fisioterapia respiratória infantil;há duas semanas;2;Menos de 18 anos;fisioterapia respiratória infantil;fisioterapia respiratória infantil;BAIXA
+13;Estou rouco há semanas e tenho dificuldade para engolir;há três semanas;2;45 a 59 anos;fonoaudiologia;fonoaudiologia;BAIXA
+14;Tenho urina espumosa e diagnóstico de doença renal;há um mês;2;60 a 74 anos;nefrologia;nefrologia;BAIXA
+15;Tenho enxaqueca e formigamento recorrente nas mãos;há dois meses;2;45 a 59 anos;neurologia;neurologia;BAIXA
+16;Quero orientação alimentar para organizar minhas refeições;há um mês;2;60 a 74 anos;nutricao;nutricao;BAIXA
+17;Estou com tosse persistente e chiado no peito, mas sem falta de ar intensa;há dez dias;2;45 a 59 anos;pneumologia;pneumologia;BAIXA
+18;Ando muito estressado e com sobrecarga emocional;há duas semanas;2;30 a 44 anos;psicologia;psicologia|psicoterapia;BAIXA
+19;Estou passando por um luto e quero fazer psicoterapia;há um mês;2;45 a 59 anos;psicoterapia;psicoterapia|psicologia;BAIXA
+20;Tô sem dormir direito há vários dias e isso está atrapalhando minha rotina;há uma semana;2;60 a 74 anos;psiquiatria;psiquiatria|psicologia|psicoterapia;BAIXA
+21;Meu médico solicitou uma radiografia do joelho;há um dia;2;60 a 74 anos;radiologia;radiologia;BAIXA
+22;O médico pediu um teste alérgico inalante para investigar alergia recorrente;há um mês;2;30 a 44 anos;imunologia para alergias|teste alergico inalante e contato;imunologia para alergias|teste alergico inalante e contato;BAIXA
+23;Tenho dor no ombro quando movimento o braço;há quatro dias;2;45 a 59 anos;ortopedia;ortopedia|fisioterapia;BAIXA
+24;Tenho pedido de ultrassom e quero localizar onde fazer a ultrassonografia;há um dia;2;60 a 74 anos;ultrassonografia;ultrassonografia;BAIXA
+25;Sinto ardor ao urinar há dois dias;há dois dias;2;45 a 59 anos;urologia;urologia;BAIXA
+26;Estou com dor no peito e suor frio agora;há vinte minutos;5;60 a 74 anos;cardiologia;cardiologia;ALTA
+27;Me falta o ar de repente e está muito difícil respirar;há dez minutos;5;45 a 59 anos;pneumologia;pneumologia;ALTA
+28;Tive um desmaio há pouco e ainda estou me sentindo mal;há quinze minutos;5;75 anos ou mais;cardiologia;cardiologia;ALTA
+29;Tive uma convulsão pela primeira vez hoje;há uma hora;5;30 a 44 anos;neurologia;neurologia;ALTA
+30;Senti fraqueza de um lado do corpo, fala enrolada e rosto torto de repente;há cinco minutos;5;60 a 74 anos;neurologia;neurologia;ALTA
