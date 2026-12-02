@@ -5,6 +5,8 @@ import com.saude.recife.api.domain.exception.PreTriagemIaIndisponivelException;
 import com.saude.recife.api.domain.model.EntradaPreTriagem;
 import com.saude.recife.api.domain.model.Especialidade;
 import com.saude.recife.api.domain.model.SugestaoPreTriagemIA;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
@@ -22,6 +24,8 @@ import java.util.Map;
 @Component
 public class IaTriagemHttpAdapter implements IaTriagemPort {
 
+    private static final Logger LOGGER =
+            LoggerFactory.getLogger(IaTriagemHttpAdapter.class);
     private static final String SYSTEM_PROMPT = """
             Você oferece apenas orientação inicial, nunca diagnóstico ou prescrição.
             Sugira uma ou mais especialidades exclusivamente pelos IDs do catálogo
@@ -59,6 +63,7 @@ public class IaTriagemHttpAdapter implements IaTriagemPort {
             List<Especialidade> catalogo
     ) {
         if (apiKey == null || apiKey.isBlank()) {
+            LOGGER.warn("Pré-triagem por IA desabilitada: chave do provedor não configurada.");
             throw new PreTriagemIaIndisponivelException();
         }
 
@@ -85,6 +90,10 @@ public class IaTriagemHttpAdapter implements IaTriagemPort {
                     HttpResponse.BodyHandlers.ofString()
             );
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                LOGGER.warn(
+                        "Provedor de IA da pré-triagem respondeu com HTTP {}; usando fallback.",
+                        response.statusCode()
+                );
                 throw new PreTriagemIaIndisponivelException();
             }
 
@@ -94,11 +103,17 @@ public class IaTriagemHttpAdapter implements IaTriagemPort {
             );
             if (completion == null || completion.choices() == null
                     || completion.choices().isEmpty()) {
+                LOGGER.warn(
+                        "Provedor de IA da pré-triagem retornou resposta sem opções; usando fallback."
+                );
                 throw new PreTriagemIaIndisponivelException();
             }
             Choice choice = completion.choices().get(0);
             if (choice == null || choice.message() == null
                     || choice.message().content() == null) {
+                LOGGER.warn(
+                        "Provedor de IA da pré-triagem retornou conteúdo vazio; usando fallback."
+                );
                 throw new PreTriagemIaIndisponivelException();
             }
             return objectMapper.readValue(
@@ -107,8 +122,13 @@ public class IaTriagemHttpAdapter implements IaTriagemPort {
             );
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
+            LOGGER.warn("Chamada ao provedor de IA da pré-triagem foi interrompida; usando fallback.");
             throw new PreTriagemIaIndisponivelException(exception);
         } catch (IOException | JacksonException | IllegalArgumentException exception) {
+            LOGGER.warn(
+                    "Falha de comunicação ou formato na IA de pré-triagem ({}); usando fallback.",
+                    exception.getClass().getSimpleName()
+            );
             throw new PreTriagemIaIndisponivelException(exception);
         }
     }
