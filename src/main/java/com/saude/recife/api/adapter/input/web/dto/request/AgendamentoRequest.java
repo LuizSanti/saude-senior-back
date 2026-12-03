@@ -5,7 +5,9 @@ import jakarta.validation.constraints.NotNull;
 public record AgendamentoRequest(
 
         @NotNull
-        Long disponibilidadeId
+        Long disponibilidadeId,
+
+        Long preTriagemId
 
 ) {
 }
