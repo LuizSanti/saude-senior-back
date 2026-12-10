@@ -109,9 +109,7 @@ public class PreTriagemService implements PreTriagemUseCase {
                 .filter(Especialidade::isAtivo)
                 .toList();
         if (catalogo.isEmpty()) {
-            throw new IllegalStateException(
-                    "Não há especialidades ativas para realizar a pré-triagem."
-            );
+            LOGGER.warn("Catálogo de especialidades vazio; pré-triagem usará fallback sem indicar especialidades.");
         }
 
         EntradaPreTriagem entrada = new EntradaPreTriagem(
@@ -123,7 +121,8 @@ public class PreTriagemService implements PreTriagemUseCase {
         );
         Optional<SugestaoPreTriagemIA> sugestaoIa = Optional.empty();
 
-        if (!possuiSinalDeAlerta(entrada)) {
+        boolean alerta = possuiSinalDeAlerta(entrada);
+        if (!alerta && !catalogo.isEmpty()) {
             try {
                 SugestaoPreTriagemIA sugestao =
                         iaTriagemPort.sugerir(entrada, catalogo);
@@ -139,7 +138,7 @@ public class PreTriagemService implements PreTriagemUseCase {
             }
         }
 
-        ResultadoCalculado calculado = possuiSinalDeAlerta(entrada)
+        ResultadoCalculado calculado = alerta
                 ? calcularFallback(entrada, catalogo, true)
                 : sugestaoIa
                         .flatMap(sugestao -> validarSugestaoIa(sugestao, catalogo))
@@ -174,7 +173,7 @@ public class PreTriagemService implements PreTriagemUseCase {
                 salva.resumo(),
                 salva.origem(),
                 salva.nivelPrioridade() == NivelPrioridade.ALTA
-                        && possuiSinalDeAlerta(entrada)
+                        && alerta
                         ? AVISO_URGENTE
                         : AVISO_PADRAO
         );

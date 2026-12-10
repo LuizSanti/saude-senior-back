@@ -50,6 +50,7 @@ import java.util.Optional;
         JOIN public.usuario u
           ON u.id_usuario = p.id_usuario
          AND u.ativo = TRUE
+         AND u.tipo_usuario = 'PROFISSIONAL'
 
         JOIN public.clinica c
           ON c.id_clinica = d.id_clinica
@@ -129,6 +130,10 @@ import java.util.Optional;
                     JOIN public.profissional p
                       ON p.id_profissional = d.id_profissional
                      AND p.ativo = TRUE
+                    JOIN public.usuario u
+                      ON u.id_usuario = p.id_usuario
+                     AND u.ativo = TRUE
+                     AND u.tipo_usuario = 'PROFISSIONAL'
                     JOIN public.clinica c
                       ON c.id_clinica = d.id_clinica
                      AND c.ativo = TRUE
@@ -137,6 +142,7 @@ import java.util.Optional;
                      AND e.ativo = TRUE
                     WHERE d.id_disponibilidade = :idDisponibilidade
                       AND d.ativo = TRUE
+                      AND p.demonstrativo = d.demonstrativo
                       AND EXISTS (
                           SELECT 1 FROM public.profissional_clinica pc
                           WHERE pc.id_profissional = d.id_profissional

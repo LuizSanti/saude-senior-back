@@ -1,5 +1,6 @@
 package com.saude.recife.api.adapter.input.web.controller;
 
+import com.saude.recife.api.domain.model.TipoUsuario;
 import com.saude.recife.api.adapter.input.web.dto.request.AtualizarProfissionalRequest;
 import com.saude.recife.api.adapter.input.web.dto.request.AtualizarPerfilProfissionalRequest;
 import com.saude.recife.api.adapter.input.web.dto.request.ProfissionalRequest;
@@ -94,11 +95,12 @@ public class ProfissionalController {
             throw new UsuarioInativoException();
         }
 
-        usuarioUseCase.atualizar(
+        obterProfissionalAtivo(usuario.getId());
+        usuarioUseCase.atualizarMeuPerfil(
                 usuario.getId(),
                 request.nome(),
                 request.telefone(),
-                usuario.getTipoUsuario()
+                TipoUsuario.PROFISSIONAL
         );
 
         return ResponseEntity.ok(

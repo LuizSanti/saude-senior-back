@@ -1,5 +1,6 @@
 package com.saude.recife.api.adapter.input.web.controller;
 
+import com.saude.recife.api.domain.model.TipoUsuario;
 import com.saude.recife.api.adapter.input.web.dto.request.AtualizarPacienteRequest;
 import com.saude.recife.api.adapter.input.web.dto.request.PacienteRequest;
 import com.saude.recife.api.adapter.input.web.dto.request.AtualizarPerfilPacienteRequest;
@@ -86,14 +87,15 @@ public class PacienteController {
         if (!usuario.isAtivo()) {
             throw new UsuarioInativoException();
         }
-        var atualizado = usuarioUseCase.atualizar(
+        var paciente = useCase.buscarPorUsuario(usuario.getId());
+        var atualizado = usuarioUseCase.atualizarMeuPerfil(
                 usuario.getId(),
                 request.nome(),
                 request.telefone(),
-                usuario.getTipoUsuario()
+                TipoUsuario.PACIENTE
         );
         return ResponseEntity.ok(mapper.paraPerfilResponse(
-                useCase.buscarPorUsuario(usuario.getId()),
+                paciente,
                 atualizado
         ));
     }

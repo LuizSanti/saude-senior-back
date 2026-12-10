@@ -83,7 +83,7 @@ public class AgendamentoService
         OffsetDateTime agora =
                 OffsetDateTime.now(zoneId);
 
-        if (!inicio.isAfter(agora)) {
+        if (!inicio.isAfter(agora) || !fim.isAfter(inicio)) {
             throw new HorarioIndisponivelException();
         }
 

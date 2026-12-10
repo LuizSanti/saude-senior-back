@@ -1,6 +1,7 @@
 package com.saude.recife.api.infrastructure.config;
 
 import com.saude.recife.api.infrastructure.config.security.JwtAuthenticationFilter;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,12 +12,13 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 
@@ -41,7 +43,13 @@ public class SecurityConfig {
                 .httpBasic(basic -> basic.disable())
                 .formLogin(form -> form.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((request, response, error) -> {
+                            response.setHeader("WWW-Authenticate", "Bearer");
+                            escreverErro(response, HttpStatus.UNAUTHORIZED, "Autenticação necessária ou token inválido.");
+                        })
+                        .accessDeniedHandler((request, response, error) ->
+                                escreverErro(response, HttpStatus.FORBIDDEN, "Acesso não permitido para este perfil.")))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error").permitAll()
@@ -50,9 +58,14 @@ public class SecurityConfig {
                         .requestMatchers("/agendamentos/profissional/**").hasRole("PROFISSIONAL")
                         .requestMatchers("/agendamentos/admin/**").hasRole("ADMIN")
                         .requestMatchers("/disponibilidades/profissional/**").hasRole("PROFISSIONAL")
-                        .requestMatchers("/pacientes/me/**").hasRole("PACIENTE")
+                        .requestMatchers("/pacientes/me", "/pacientes/me/**").hasRole("PACIENTE")
+                        .requestMatchers("/pacientes", "/pacientes/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/pre-triagens", "/pre-triagens/**")
                         .hasRole("PACIENTE")
+
+                        .requestMatchers(HttpMethod.POST, "/agendamentos", "/agendamentos-exame").hasRole("PACIENTE")
+                        .requestMatchers(HttpMethod.GET, "/agendamentos/me").hasRole("PACIENTE")
+                        .requestMatchers(HttpMethod.PATCH, "/agendamentos/*/cancelar").hasRole("PACIENTE")
 
                         // Escrita em cadastros: somente ADMIN
                         .requestMatchers(HttpMethod.POST, "/clinicas/**", "/profissionais/**", "/especialidades/**").hasRole("ADMIN")
@@ -61,12 +74,20 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/clinicas/**", "/profissionais/**", "/especialidades/**").hasRole("ADMIN")
 
                         .requestMatchers("/usuarios/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/pacientes/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    private static void escreverErro(HttpServletResponse response, HttpStatus status,
+                                     String mensagem) throws IOException {
+        response.setStatus(status.value());
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.setContentType("application/json");
+        // Apenas mensagens constantes definidas acima; nunca dados da requisição.
+        response.getWriter().write("{\"erro\":\"" + mensagem + "\"}");
     }
 
     @Bean

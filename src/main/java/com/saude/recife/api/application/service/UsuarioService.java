@@ -5,6 +5,7 @@ import com.saude.recife.api.application.port.output.CriptografiaPort;
 import com.saude.recife.api.application.port.output.UsuarioPort;
 import com.saude.recife.api.domain.exception.EmailJaCadastradoException;
 import com.saude.recife.api.domain.exception.UsuarioNaoEncontradoException;
+import com.saude.recife.api.domain.exception.UsuarioInativoException;
 import com.saude.recife.api.domain.model.TipoUsuario;
 import com.saude.recife.api.domain.model.Usuario;
 
@@ -42,6 +43,12 @@ public class UsuarioService implements UsuarioUseCase {
         usuario.atualizarDados(nome, telefone, tipoUsuario);
 
         return usuarioPort.atualizar(usuario);
+    }
+
+    @Override
+    public Usuario atualizarMeuPerfil(Long id, String nome, String telefone, TipoUsuario perfil) {
+        return usuarioPort.atualizarPerfilAtivo(id, nome, telefone, perfil)
+                .orElseThrow(UsuarioInativoException::new);
     }
 
     @Override
