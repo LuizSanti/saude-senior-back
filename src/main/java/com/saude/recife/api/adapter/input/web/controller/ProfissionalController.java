@@ -17,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import com.saude.recife.api.adapter.input.web.dto.response.ProfissionalBuscaResponse;
 
 import java.util.List;
 
@@ -154,5 +155,30 @@ public class ProfissionalController {
         useCase.inativar(id);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/busca")
+    public ResponseEntity<List<ProfissionalBuscaResponse>> buscar(
+
+            @RequestParam(required = false)
+            String nome,
+
+            @RequestParam(required = false)
+            Long clinicaId,
+
+            @RequestParam(required = false)
+            Long especialidadeId) {
+
+        List<ProfissionalBuscaResponse> response =
+                useCase.buscar(
+                                nome,
+                                clinicaId,
+                                especialidadeId
+                        )
+                        .stream()
+                        .map(mapper::paraBuscaResponse)
+                        .toList();
+
+        return ResponseEntity.ok(response);
     }
 }

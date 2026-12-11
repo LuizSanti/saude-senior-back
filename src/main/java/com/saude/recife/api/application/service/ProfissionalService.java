@@ -7,6 +7,10 @@ import com.saude.recife.api.domain.exception.*;
 import com.saude.recife.api.domain.model.Profissional;
 import com.saude.recife.api.domain.model.TipoUsuario;
 import com.saude.recife.api.domain.model.Usuario;
+import java.text.Normalizer;
+import java.util.Locale;
+
+import com.saude.recife.api.domain.model.ProfissionalBusca;
 
 import java.util.List;
 
@@ -194,5 +198,38 @@ public class ProfissionalService
 
     private static String normalizarCpf(String cpf) {
         return cpf == null ? null : cpf.replaceAll("\\D", "");
+    }
+
+    @Override
+    public List<ProfissionalBusca> buscar(
+            String nome,
+            Long clinicaId,
+            Long especialidadeId) {
+
+        String filtro = normalizarNome(nome);
+
+        return profissionalPort
+                .buscar(clinicaId, especialidadeId)
+                .stream()
+                .filter(profissional ->
+                        normalizarNome(profissional.nome())
+                                .contains(filtro)
+                )
+                .toList();
+    }
+
+    private static String normalizarNome(String nome) {
+
+        if (nome == null) {
+            return "";
+        }
+
+        return Normalizer
+                .normalize(
+                        nome.strip(),
+                        Normalizer.Form.NFD
+                )
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT);
     }
 }

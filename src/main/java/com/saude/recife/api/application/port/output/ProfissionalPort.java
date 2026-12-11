@@ -1,6 +1,7 @@
 package com.saude.recife.api.application.port.output;
 
 import com.saude.recife.api.domain.model.Profissional;
+import com.saude.recife.api.domain.model.ProfissionalBusca;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,4 +31,9 @@ public interface ProfissionalPort {
     boolean estaVinculadoAClinica(Long idProfissional, Long idClinica);
 
     boolean possuiEspecialidade(Long idProfissional, Long idEspecialidade);
+
+    List<ProfissionalBusca> buscar(
+            Long clinicaId,
+            Long especialidadeId
+    );
 }
