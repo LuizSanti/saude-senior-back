@@ -6,6 +6,8 @@ import com.saude.recife.api.application.port.input.UsuarioUseCase;
 import com.saude.recife.api.domain.model.Profissional;
 import com.saude.recife.api.domain.model.Usuario;
 import org.springframework.stereotype.Component;
+import com.saude.recife.api.domain.model.ProfissionalBusca;
+import com.saude.recife.api.adapter.input.web.dto.response.ProfissionalBuscaResponse;
 
 @Component
 public class ProfissionalWebMapper {
@@ -45,6 +47,38 @@ public class ProfissionalWebMapper {
                 profissional.getRegistroProfissional(),
                 profissional.getUfRegistro(),
                 profissional.isAtivo()
+        );
+    }
+
+    public ProfissionalBuscaResponse paraBuscaResponse(
+            ProfissionalBusca profissional) {
+
+        return new ProfissionalBuscaResponse(
+                profissional.id(),
+                profissional.nome(),
+                profissional.conselho(),
+                profissional.registroProfissional(),
+                profissional.ufRegistro(),
+
+                profissional.clinicas()
+                        .stream()
+                        .map(clinica ->
+                                new ProfissionalBuscaResponse.VinculoResponse(
+                                        clinica.id(),
+                                        clinica.nome()
+                                )
+                        )
+                        .toList(),
+
+                profissional.especialidades()
+                        .stream()
+                        .map(especialidade ->
+                                new ProfissionalBuscaResponse.VinculoResponse(
+                                        especialidade.id(),
+                                        especialidade.nome()
+                                )
+                        )
+                        .toList()
         );
     }
 }

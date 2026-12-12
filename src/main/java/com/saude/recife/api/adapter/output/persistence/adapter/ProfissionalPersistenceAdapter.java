@@ -7,6 +7,12 @@ import com.saude.recife.api.application.port.output.ProfissionalPort;
 import com.saude.recife.api.domain.model.Profissional;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+
+import com.saude.recife.api.domain.model.ProfissionalBusca;
+import com.saude.recife.api.adapter.output.persistence.projection.ProfissionalBuscaProjection;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -100,5 +106,75 @@ public class ProfissionalPersistenceAdapter
     @Override
     public boolean possuiEspecialidade(Long idProfissional, Long idEspecialidade) {
         return repository.possuiEspecialidade(idProfissional, idEspecialidade);
+    }
+
+    @Override
+    public List<ProfissionalBusca> buscar(
+            Long clinicaId,
+            Long especialidadeId) {
+
+        var grupos = new LinkedHashMap<
+                Long,
+                List<ProfissionalBuscaProjection>
+                >();
+
+        for (var linha : repository.buscarCatalogo(
+                clinicaId,
+                especialidadeId)) {
+
+            grupos.computeIfAbsent(
+                    linha.getId(),
+                    id -> new ArrayList<>()
+            ).add(linha);
+        }
+
+        return grupos.values()
+                .stream()
+                .map(linhas -> {
+
+                    var primeiro = linhas.get(0);
+
+                    var clinicas = new LinkedHashMap<
+                            Long, ProfissionalBusca.Vinculo>();
+
+                    var especialidades = new LinkedHashMap<
+                            Long, ProfissionalBusca.Vinculo>();
+
+                    for (var linha : linhas) {
+
+                        if (linha.getClinicaId() != null) {
+
+                            clinicas.putIfAbsent(
+                                    linha.getClinicaId(),
+                                    new ProfissionalBusca.Vinculo(
+                                            linha.getClinicaId(),
+                                            linha.getClinicaNome()
+                                    )
+                            );
+                        }
+
+                        if (linha.getEspecialidadeId() != null) {
+
+                            especialidades.putIfAbsent(
+                                    linha.getEspecialidadeId(),
+                                    new ProfissionalBusca.Vinculo(
+                                            linha.getEspecialidadeId(),
+                                            linha.getEspecialidadeNome()
+                                    )
+                            );
+                        }
+                    }
+
+                    return new ProfissionalBusca(
+                            primeiro.getId(),
+                            primeiro.getNome(),
+                            primeiro.getConselho(),
+                            primeiro.getRegistroProfissional(),
+                            primeiro.getUfRegistro(),
+                            List.copyOf(clinicas.values()),
+                            List.copyOf(especialidades.values())
+                    );
+
+                }).toList();
     }
 }
