@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import com.saude.recife.api.application.port.input.ResultadoAgendamento;
 
 import java.util.List;
 
@@ -19,6 +20,7 @@ public class AgendamentoController {
 
     private final AgendamentoUseCase useCase;
     private final AgendamentoWebMapper mapper;
+
 
     public AgendamentoController(
             AgendamentoUseCase useCase,
@@ -34,9 +36,10 @@ public class AgendamentoController {
             @RequestBody AgendamentoRequest request,
             Authentication authentication) {
 
-        Agendamento agendamento =
+        ResultadoAgendamento resultado =
                 useCase.agendar(
                         request.disponibilidadeId(),
+                        request.preTriagemId(),
                         authentication.getName()
                 );
 
@@ -44,7 +47,7 @@ public class AgendamentoController {
                 .status(HttpStatus.CREATED)
                 .body(
                         mapper.paraResponse(
-                                agendamento
+                                resultado
                         )
                 );
     }
@@ -74,7 +77,7 @@ public class AgendamentoController {
 
         List<AgendamentoResponse> response =
                 useCase
-                        .listarMeus(
+                        .listarMeusComPreTriagem(
                                 authentication.getName()
                         )
                         .stream()

@@ -22,6 +22,8 @@ import com.saude.recife.api.domain.exception.UsuarioNaoEhPacienteException;
 import com.saude.recife.api.domain.exception.UsuarioNaoEhProfissionalException;
 import com.saude.recife.api.domain.exception.UsuarioNaoEncontradoException;
 import com.saude.recife.api.domain.exception.AgendamentoNaoEncontradoException;
+import com.saude.recife.api.domain.exception.PreTriagemNaoEncontradaException;
+import com.saude.recife.api.domain.exception.PreTriagemJaVinculadaException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -340,6 +342,28 @@ public class GlobalExceptionHandler {
                         "erro",
                         "Ocorreu um erro interno. Tente novamente."
                 ));
+    }
+
+    @ExceptionHandler(PreTriagemNaoEncontradaException.class)
+    public ResponseEntity<Map<String, String>>
+    handlePreTriagemNaoEncontrada(
+            PreTriagemNaoEncontradaException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(
+                        Map.of(
+                                "erro",
+                                ex.getMessage()
+                        )
+                );
+    }
+
+    @ExceptionHandler(PreTriagemJaVinculadaException.class)
+    public ResponseEntity<Map<String, String>> handlePreTriagemJaVinculada(
+            PreTriagemJaVinculadaException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("erro", ex.getMessage()));
     }
 
     private boolean isConflitoAgendamento(Throwable ex) {
