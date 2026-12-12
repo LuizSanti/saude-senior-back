@@ -117,4 +117,12 @@ public interface AgendamentoRepository
             @Param("status")
             StatusAgendamento status
     );
+    @Query("""
+        SELECT COUNT(a) FROM AgendamentoEntity a
+        WHERE a.idProfissional = :profissionalId
+          AND a.inicio < :fim AND a.fim > :inicio
+        """)
+    long contarAgendamentosNoPeriodo(@Param("profissionalId") Long profissionalId,
+            @Param("inicio") OffsetDateTime inicio, @Param("fim") OffsetDateTime fim);
+
 }

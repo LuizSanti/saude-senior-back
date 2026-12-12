@@ -1,0 +1,18 @@
+info:
+  name: Inativar alheio 403
+  type: http
+  seq: 15
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/disponibilidades/{{kan24HorarioAlheioId}}/inativar"
+  auth:
+    type: bearer
+    token: "{{kan24TokenProfissional}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: false
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

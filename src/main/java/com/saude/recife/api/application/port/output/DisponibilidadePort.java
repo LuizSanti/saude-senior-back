@@ -46,4 +46,6 @@ public interface DisponibilidadePort {
     Disponibilidade salvar(Disponibilidade disponibilidade);
 
     List<Disponibilidade> salvarTodas(List<Disponibilidade> disponibilidades);
+    Optional<Disponibilidade> buscarPorIdComBloqueio(Long id);
+
 }

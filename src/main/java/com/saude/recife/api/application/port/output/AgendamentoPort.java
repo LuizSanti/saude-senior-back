@@ -35,4 +35,7 @@ public interface AgendamentoPort {
             OffsetDateTime inicio,
             OffsetDateTime fim
     );
+    boolean existeAgendamentoNoPeriodo(Long profissionalId,
+            OffsetDateTime inicio, OffsetDateTime fim);
+
 }

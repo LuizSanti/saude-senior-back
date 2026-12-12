@@ -61,7 +61,7 @@ class AgendamentoServiceTest {
                         null,
                         usuarioId
                 )));
-        when(disponibilidadePort.buscarPorId(disponibilidadeId))
+        when(disponibilidadePort.buscarPorIdComBloqueio(disponibilidadeId))
                 .thenReturn(Optional.of(new Disponibilidade(
                         disponibilidadeId,
                         7L,
@@ -124,7 +124,7 @@ class AgendamentoServiceTest {
                         null,
                         usuarioId
                 )));
-        when(disponibilidadePort.buscarPorId(disponibilidadeId))
+        when(disponibilidadePort.buscarPorIdComBloqueio(disponibilidadeId))
                 .thenReturn(Optional.of(new Disponibilidade(
                         disponibilidadeId,
                         7L,

@@ -37,4 +37,10 @@ public interface DisponibilidadeUseCase {
     );
 
     void inativarDoProfissional(Long id, String emailUsuario);
+    List<Disponibilidade> cadastrar(Long profissionalId, Long clinicaId,
+            Long especialidadeId, LocalDate data, LocalTime horaInicio,
+            LocalTime horaFim, String emailUsuario);
+
+    void inativar(Long id, String emailUsuario);
+
 }

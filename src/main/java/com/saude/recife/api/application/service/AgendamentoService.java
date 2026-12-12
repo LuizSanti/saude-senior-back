@@ -11,6 +11,8 @@ import com.saude.recife.api.domain.model.*;
 import com.saude.recife.api.application.port.input.ResultadoAgendamento;
 import com.saude.recife.api.application.port.output.PreTriagemPort;
 
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.List;
@@ -47,9 +49,10 @@ public class AgendamentoService
     }
 
     @Override
-    public Agendamento agendar(Long idDisponibilidade, String emailUsuario) {
-        return agendar(idDisponibilidade, null, emailUsuario).agendamento();
-    }
+    @Transactional
+    public Agendamento agendar(
+            Long idDisponibilidade,
+            String emailUsuario) {
 
     @Override
     public ResultadoAgendamento agendar(Long idDisponibilidade, Long preTriagemId,
@@ -65,8 +68,15 @@ public class AgendamentoService
             }
         }
 
-        Disponibilidade disponibilidade = disponibilidadePort.buscarPorId(idDisponibilidade)
-                .orElseThrow(() -> new DisponibilidadeNaoEncontradaException(idDisponibilidade));
+        Disponibilidade disponibilidade =
+                disponibilidadePort
+                        .buscarPorIdComBloqueio(idDisponibilidade)
+                        .orElseThrow(
+                                () ->
+                                        new DisponibilidadeNaoEncontradaException(
+                                                idDisponibilidade
+                                        )
+                        );
 
         if (!disponibilidade.isAtivo()
                 || !disponibilidadePort.possuiAssociacoesValidas(idDisponibilidade)) {

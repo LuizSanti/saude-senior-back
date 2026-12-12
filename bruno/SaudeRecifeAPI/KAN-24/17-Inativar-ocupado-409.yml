@@ -1,0 +1,18 @@
+info:
+  name: Inativar ocupado 409
+  type: http
+  seq: 17
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/disponibilidades/{{kan24HorarioParaAgendarId}}/inativar"
+  auth:
+    type: bearer
+    token: "{{kan24TokenProfissional}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: false
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -117,12 +117,12 @@ public class DisponibilidadePersistenceAdapter
                 disponibilidade.isAtivo(),
                 disponibilidade.isDemonstrativo()
         );
-        return mapper.paraDomain(repository.save(entity));
+        return mapper.paraDomain(repository.saveAndFlush(entity));
     }
 
     @Override
     public List<Disponibilidade> salvarTodas(List<Disponibilidade> disponibilidades) {
-        return repository.saveAll(
+        return repository.saveAllAndFlush(
                         disponibilidades.stream()
                                 .map(disponibilidade -> new DisponibilidadeEntity(
                                         disponibilidade.getId(),
@@ -141,4 +141,9 @@ public class DisponibilidadePersistenceAdapter
                 .map(mapper::paraDomain)
                 .toList();
     }
+    @Override
+    public Optional<Disponibilidade> buscarPorIdComBloqueio(Long id) {
+        return repository.buscarPorIdComBloqueio(id).map(mapper::paraDomain);
+    }
+
 }

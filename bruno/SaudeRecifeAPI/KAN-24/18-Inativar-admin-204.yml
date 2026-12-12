@@ -1,0 +1,18 @@
+info:
+  name: Inativar admin 204
+  type: http
+  seq: 18
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/disponibilidades/{{kan24HorarioAdminId}}/inativar"
+  auth:
+    type: bearer
+    token: "{{kan24TokenAdmin}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: false
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
