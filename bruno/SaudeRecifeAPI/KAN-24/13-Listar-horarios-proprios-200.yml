@@ -1,0 +1,18 @@
+info:
+  name: Listar horarios proprios 200
+  type: http
+  seq: 13
+
+http:
+  method: GET
+  url: "{{baseUrl}}/disponibilidades/profissional/me"
+  auth:
+    type: bearer
+    token: "{{kan24TokenProfissional}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: false
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -49,6 +49,8 @@ public class SecurityConfig {
                         .requestMatchers("/profissionais/me/**").hasRole("PROFISSIONAL")
                         .requestMatchers("/agendamentos/profissional/**").hasRole("PROFISSIONAL")
                         .requestMatchers("/agendamentos/admin/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/disponibilidades").hasAnyRole("PROFISSIONAL", "ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/disponibilidades/*/inativar").hasAnyRole("PROFISSIONAL", "ADMIN")
                         .requestMatchers("/disponibilidades/profissional/**").hasRole("PROFISSIONAL")
                         .requestMatchers("/pacientes/me/**").hasRole("PACIENTE")
                         .requestMatchers(HttpMethod.POST, "/pre-triagens", "/pre-triagens/**")

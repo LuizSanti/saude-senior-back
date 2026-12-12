@@ -31,6 +31,7 @@ public interface ProfissionalRepository
                 FROM public.profissional_clinica pc
                 WHERE pc.id_profissional = :idProfissional
                   AND pc.id_clinica = :idClinica
+                  AND pc.ativo = TRUE
             )
             """, nativeQuery = true)
     boolean estaVinculadoAClinica(

@@ -1,6 +1,9 @@
 package com.saude.recife.api.adapter.input.web.controller;
 
 import com.saude.recife.api.adapter.input.web.dto.request.CriarDisponibilidadeRequest;
+import com.saude.recife.api.adapter.input.web.dto.request.CadastrarDisponibilidadeRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PatchMapping;
 import com.saude.recife.api.adapter.input.web.dto.response.DisponibilidadeResponse;
 import com.saude.recife.api.adapter.input.web.mapper.DisponibilidadeWebMapper;
 import com.saude.recife.api.application.port.input.DisponibilidadeUseCase;
@@ -107,4 +110,21 @@ public class DisponibilidadeController {
         useCase.inativarDoProfissional(id, authentication.getName());
         return ResponseEntity.noContent().build();
     }
+    @PostMapping
+    public ResponseEntity<List<DisponibilidadeResponse>> cadastrar(
+            @Valid @RequestBody CadastrarDisponibilidadeRequest request,
+            Authentication authentication) {
+        var horarios = useCase.cadastrar(request.profissionalId(), request.clinicaId(),
+                request.especialidadeId(), request.data(), request.horaInicio(), request.horaFim(),
+                authentication.getName());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(horarios.stream().map(mapper::paraResponse).toList());
+    }
+
+    @PatchMapping("/{id}/inativar")
+    public ResponseEntity<Void> inativar(@PathVariable Long id, Authentication authentication) {
+        useCase.inativar(id, authentication.getName());
+        return ResponseEntity.noContent().build();
+    }
+
 }
