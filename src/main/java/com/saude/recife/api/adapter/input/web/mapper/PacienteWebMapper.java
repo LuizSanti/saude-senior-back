@@ -31,7 +31,8 @@ public class PacienteWebMapper {
                 usuario.getTelefone(),
                 paciente.getCpf(),
                 paciente.getDataNascimento(),
-                paciente.getSexo()
+                paciente.getSexo(),
+                paciente.getObservacoes()
         );
     }
 }

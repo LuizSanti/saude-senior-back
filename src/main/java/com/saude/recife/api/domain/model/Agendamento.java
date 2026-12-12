@@ -96,6 +96,11 @@ public class Agendamento {
         if (status == StatusAgendamento.CANCELADO) {
             return;
         }
+        if (status != StatusAgendamento.CONFIRMADO || !inicio.isAfter(dataCancelamento)) {
+            throw new AgendamentoTransicaoInvalidaException(
+                    "Somente consultas confirmadas e ainda não iniciadas podem ser canceladas."
+            );
+        }
 
         this.status = StatusAgendamento.CANCELADO;
         this.canceladoEm = dataCancelamento;

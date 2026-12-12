@@ -2,6 +2,8 @@ package com.saude.recife.api.infrastructure.config.security;
 
 import com.saude.recife.api.application.port.output.TokenPayload;
 import com.saude.recife.api.application.port.output.TokenPort;
+import com.saude.recife.api.application.port.output.UsuarioPort;
+import com.saude.recife.api.domain.model.Usuario;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,8 +24,11 @@ public class JwtAuthenticationFilter
 
     private final TokenPort tokenPort;
 
-    public JwtAuthenticationFilter(TokenPort tokenPort) {
+    private final UsuarioPort usuarioPort;
+
+    public JwtAuthenticationFilter(TokenPort tokenPort, UsuarioPort usuarioPort) {
         this.tokenPort = tokenPort;
+        this.usuarioPort = usuarioPort;
     }
 
     @Override
@@ -46,29 +51,20 @@ public class JwtAuthenticationFilter
                     tokenPort.validar(token);
 
             if (payload.isPresent()) {
-
                 TokenPayload dados = payload.get();
-
-                String email = dados.email();
-
-                String tipoUsuario =
-                        dados.tipoUsuario().name();
-
-                SimpleGrantedAuthority authority =
-                        new SimpleGrantedAuthority(
-                                "ROLE_" + tipoUsuario
-                        );
-
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(
-                                email,
-                                null,
-                                List.of(authority)
-                        );
-
-                SecurityContextHolder
-                        .getContext()
-                        .setAuthentication(authentication);
+                // Não autorizar com um perfil antigo nem com uma conta desativada.
+                usuarioPort.buscarPorEmail(dados.email())
+                        .filter(Usuario::isAtivo)
+                        .filter(usuario -> usuario.getTipoUsuario() == dados.tipoUsuario())
+                        .ifPresent(usuario -> {
+                            var authority = new SimpleGrantedAuthority(
+                                    "ROLE_" + usuario.getTipoUsuario().name());
+                            var authentication = new UsernamePasswordAuthenticationToken(
+                                    usuario.getEmail(), null, List.of(authority));
+                            var contexto = SecurityContextHolder.createEmptyContext();
+                            contexto.setAuthentication(authentication);
+                            SecurityContextHolder.setContext(contexto);
+                        });
             }
         }
 

@@ -5,6 +5,7 @@ import com.saude.recife.api.adapter.output.persistence.projection.AgendamentoPai
 import com.saude.recife.api.domain.model.StatusAgendamento;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.repository.query.Param;
 
 import java.time.OffsetDateTime;
@@ -33,6 +34,21 @@ public interface AgendamentoRepository
     List<AgendamentoEntity> findByIdProfissionalAndDemonstrativoFalseOrderByInicioAsc(
             Long idProfissional
     );
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+        UPDATE AgendamentoEntity a
+        SET a.status = :destino,
+            a.canceladoEm = :canceladoEm,
+            a.motivoCancelamento = :motivo
+        WHERE a.id = :id AND a.status = :origem
+        """)
+    int alterarStatusSeAtual(
+            @Param("id") Long id,
+            @Param("origem") StatusAgendamento origem,
+            @Param("destino") StatusAgendamento destino,
+            @Param("canceladoEm") OffsetDateTime canceladoEm,
+            @Param("motivo") String motivo);
 
     @Query("""
         SELECT new com.saude.recife.api.adapter.output.persistence.projection.AgendamentoPainelProjection(

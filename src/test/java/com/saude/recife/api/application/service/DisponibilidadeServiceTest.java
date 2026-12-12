@@ -107,6 +107,25 @@ class DisponibilidadeServiceTest {
     }
 
     @Test
+    void excludesPastSchedules() {
+        Fixture f = fixture();
+        LocalDate data = LocalDate.now(f.zoneId()).minusDays(1);
+        var passado = new DisponibilidadeConsulta(1L, data, LocalTime.of(9,0), LocalTime.of(9,30),
+                2L, "Clinica", 3L, "Profissional", 4L, "Especialidade", false);
+        when(f.disponibilidadePort().consultar(data, null, null, null, false)).thenReturn(List.of(passado));
+        assertEquals(List.of(), f.service().consultar(data, null, null, null, false));
+    }
+
+    @Test
+    void rejectsFractionalMinutesThatCouldGenerateInvalidSlots() {
+        Fixture f = fixture();
+        assertThrows(DisponibilidadeInvalidaException.class, () -> f.service().criarParaProfissional(
+                2L, 3L, LocalDate.now(f.zoneId()).plusDays(1), LocalTime.of(9,0),
+                LocalTime.of(9,30,1), "medico@example.test"));
+        verify(f.disponibilidadePort(), org.mockito.Mockito.never()).salvarTodas(anyList());
+    }
+
+    @Test
     void splitsAvailabilityPeriodIntoThirtyMinuteAppointments() {
         Fixture fixture = fixture();
         LocalDate data = LocalDate.now(fixture.zoneId()).plusDays(1);

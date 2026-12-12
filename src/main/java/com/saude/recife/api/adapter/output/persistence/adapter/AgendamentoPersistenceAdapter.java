@@ -7,6 +7,9 @@ import com.saude.recife.api.application.port.output.AgendamentoPort;
 import com.saude.recife.api.domain.model.Agendamento;
 import com.saude.recife.api.domain.model.StatusAgendamento;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import com.saude.recife.api.domain.exception.AgendamentoNaoEncontradoException;
+import com.saude.recife.api.domain.exception.AgendamentoTransicaoInvalidaException;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -28,14 +31,32 @@ public class AgendamentoPersistenceAdapter
     }
 
     @Override
+    @Transactional
     public Agendamento salvar(
             Agendamento agendamento) {
+
+        if (agendamento.getId() != null &&
+                (agendamento.getStatus() == StatusAgendamento.CANCELADO
+                        || agendamento.getStatus() == StatusAgendamento.REALIZADO)) {
+            int alterados = repository.alterarStatusSeAtual(
+                    agendamento.getId(), StatusAgendamento.CONFIRMADO,
+                    agendamento.getStatus(), agendamento.getCanceladoEm(),
+                    agendamento.getMotivoCancelamento());
+            AgendamentoEntity atual = repository.findById(agendamento.getId())
+                    .orElseThrow(() -> new AgendamentoNaoEncontradoException(agendamento.getId()));
+            if (alterados == 0 && !(agendamento.getStatus() == StatusAgendamento.CANCELADO
+                    && atual.getStatus() == StatusAgendamento.CANCELADO)) {
+                throw new AgendamentoTransicaoInvalidaException(
+                        "O status da consulta foi alterado. Atualize a lista e tente novamente.");
+            }
+            return mapper.paraDomain(atual);
+        }
 
         AgendamentoEntity entity =
                 mapper.paraEntity(agendamento);
 
         AgendamentoEntity salvo =
-                repository.save(entity);
+                repository.saveAndFlush(entity);
 
         return mapper.paraDomain(salvo);
     }

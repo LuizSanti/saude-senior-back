@@ -67,13 +67,17 @@ public class DisponibilidadeService
             Long profissionalId,
             boolean demonstrativo) {
 
+        var agora = java.time.ZonedDateTime.now(zoneId);
         return disponibilidadePort.consultar(
                 data,
                 clinicaId,
                 especialidadeId,
                 profissionalId,
                 demonstrativo
-        );
+        ).stream()
+                .filter(slot -> slot.data().atTime(slot.horaInicio()).atZone(zoneId).isAfter(agora))
+                .filter(slot -> slot.horaFim().isAfter(slot.horaInicio()))
+                .toList();
     }
 
     @Override
@@ -114,8 +118,8 @@ public class DisponibilidadeService
         }
         if (data == null || horaInicio == null || horaFim == null
                 || !horaFim.isAfter(horaInicio)
-                || Duration.between(horaInicio, horaFim).toMinutes()
-                % DURACAO_CONSULTA_MINUTOS != 0
+                || Duration.between(horaInicio, horaFim).toNanos()
+                % Duration.ofMinutes(DURACAO_CONSULTA_MINUTOS).toNanos() != 0
                 || !data.atTime(horaInicio).atZone(zoneId).isAfter(java.time.ZonedDateTime.now(zoneId))) {
             throw new DisponibilidadeInvalidaException(
                     "Informe uma data futura e um período com duração múltipla de 30 minutos."

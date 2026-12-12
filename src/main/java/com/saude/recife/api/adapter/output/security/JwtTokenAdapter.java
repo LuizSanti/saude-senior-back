@@ -65,9 +65,12 @@ public class JwtTokenAdapter implements TokenPort {
 
             String email = claims.getSubject();
 
-            TipoUsuario tipoUsuario = TipoUsuario.valueOf(
-                    claims.get("tipoUsuario", String.class)
-            );
+            String perfil = claims.get("tipoUsuario", String.class);
+            if (email == null || email.isBlank() || perfil == null || perfil.isBlank()
+                    || claims.getExpiration() == null) {
+                return Optional.empty();
+            }
+            TipoUsuario tipoUsuario = TipoUsuario.valueOf(perfil);
 
             return Optional.of(
                     new TokenPayload(email, tipoUsuario)

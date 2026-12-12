@@ -11,6 +11,8 @@ public interface UsuarioUseCase {
 
     Usuario atualizar(Long id, String nome, String telefone, TipoUsuario tipoUsuario);
 
+    Usuario atualizarMeuPerfil(Long id, String nome, String telefone, TipoUsuario perfil);
+
     void desativar(Long id);
 
     Usuario buscarPorId(Long id);

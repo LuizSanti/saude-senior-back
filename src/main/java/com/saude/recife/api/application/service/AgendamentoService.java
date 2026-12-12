@@ -78,7 +78,17 @@ public class AgendamentoService
         OffsetDateTime fim = disponibilidade.getData()
                 .atTime(disponibilidade.getHoraFim()).atZone(zoneId).toOffsetDateTime();
 
-        if (!inicio.isAfter(OffsetDateTime.now(zoneId))) {
+        OffsetDateTime fim =
+                disponibilidade
+                        .getData()
+                        .atTime(disponibilidade.getHoraFim())
+                        .atZone(zoneId)
+                        .toOffsetDateTime();
+
+        OffsetDateTime agora =
+                OffsetDateTime.now(zoneId);
+
+        if (!inicio.isAfter(agora) || !fim.isAfter(inicio)) {
             throw new HorarioIndisponivelException();
         }
         if (agendamentoPort.existeConflitoProfissional(disponibilidade.getIdProfissional(), inicio, fim)) {

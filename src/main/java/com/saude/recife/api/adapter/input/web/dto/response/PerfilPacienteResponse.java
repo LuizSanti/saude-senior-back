@@ -9,6 +9,7 @@ public record PerfilPacienteResponse(
         String telefone,
         String cpf,
         LocalDate dataNascimento,
-        String sexo
+        String sexo,
+        String observacoes
 ) {
 }

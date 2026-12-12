@@ -206,6 +206,31 @@ class PreTriagemServiceTest {
         assertEquals(OrigemPreTriagem.FALLBACK, resultado.origem());
     }
 
+    @Test
+    void catalogoVazioUsaFallbackSemInventarEspecialidades() {
+        Fixture f = fixture();
+        when(f.especialidadePort().listar()).thenReturn(List.of());
+        when(f.preTriagemPort().salvar(any())).thenAnswer(i -> salvoComId(i.getArgument(0)));
+        var resultado = f.service().analisar("Sintoma ficticio", "dois dias", 2, "60 a 74 anos", null, EMAIL);
+        assertEquals(OrigemPreTriagem.FALLBACK, resultado.origem());
+        assertTrue(resultado.especialidades().isEmpty());
+        verify(f.iaTriagemPort(), never()).sugerir(any(), any());
+        verify(f.preTriagemPort()).salvar(any());
+    }
+
+    @Test
+    void catalogoVazioNaoSuprimeOrientacaoDeUrgenciaExistente() {
+        Fixture f = fixture();
+        when(f.especialidadePort().listar()).thenReturn(List.of());
+        when(f.preTriagemPort().salvar(any())).thenAnswer(i -> salvoComId(i.getArgument(0)));
+        var resultado = f.service().analisar("Dor no peito e falta de ar", "uma hora", 4, "60 a 74 anos", null, EMAIL);
+        assertEquals(OrigemPreTriagem.FALLBACK, resultado.origem());
+        assertEquals(NivelPrioridade.ALTA, resultado.nivelPrioridade());
+        assertTrue(resultado.especialidades().isEmpty());
+        assertTrue(resultado.aviso().contains("atendimento de urgência"));
+        verify(f.iaTriagemPort(), never()).sugerir(any(), any());
+    }
+
     private Fixture fixture() {
         UsuarioPort usuarioPort = mock(UsuarioPort.class);
         PacientePort pacientePort = mock(PacientePort.class);
@@ -247,7 +272,8 @@ class PreTriagemServiceTest {
                         ZoneId.of("America/Recife")
                 ),
                 preTriagemPort,
-                iaTriagemPort
+                iaTriagemPort,
+                especialidadePort
         );
     }
 
@@ -272,7 +298,8 @@ class PreTriagemServiceTest {
     private record Fixture(
             PreTriagemService service,
             PreTriagemPort preTriagemPort,
-            IaTriagemPort iaTriagemPort
+            IaTriagemPort iaTriagemPort,
+            EspecialidadePort especialidadePort
     ) {
     }
 }
