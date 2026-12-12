@@ -1,0 +1,7 @@
+info:
+  name: KAN-24
+  type: folder
+  seq: 24
+
+request:
+  auth: inherit

@@ -2,6 +2,8 @@ package com.saude.recife.api.adapter.output.persistence.repository;
 
 import com.saude.recife.api.adapter.output.persistence.entity.DisponibilidadeEntity;
 import com.saude.recife.api.adapter.output.persistence.projection.DisponibilidadeDetalhadaProjection;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -83,6 +85,7 @@ import java.util.Optional;
               FROM public.profissional_clinica pc
               WHERE pc.id_profissional = d.id_profissional
                 AND pc.id_clinica = d.id_clinica
+                AND pc.ativo = TRUE
           )
 
           AND EXISTS (
@@ -141,6 +144,7 @@ import java.util.Optional;
                           SELECT 1 FROM public.profissional_clinica pc
                           WHERE pc.id_profissional = d.id_profissional
                             AND pc.id_clinica = d.id_clinica
+                            AND pc.ativo = TRUE
                       )
                       AND EXISTS (
                           SELECT 1 FROM public.profissional_especialidade pe
@@ -173,5 +177,9 @@ import java.util.Optional;
                 @Param("horaInicio") LocalTime horaInicio,
                 @Param("horaFim") LocalTime horaFim
         );
+
+        @Lock(LockModeType.PESSIMISTIC_WRITE)
+        @Query("SELECT d FROM DisponibilidadeEntity d WHERE d.id = :id")
+        Optional<DisponibilidadeEntity> buscarPorIdComBloqueio(@Param("id") Long id);
     }
 

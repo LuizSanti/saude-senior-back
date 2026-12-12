@@ -35,7 +35,7 @@ public class AgendamentoPersistenceAdapter
                 mapper.paraEntity(agendamento);
 
         AgendamentoEntity salvo =
-                repository.save(entity);
+                repository.saveAndFlush(entity);
 
         return mapper.paraDomain(salvo);
     }
@@ -99,4 +99,10 @@ public class AgendamentoPersistenceAdapter
                         StatusAgendamento.CONFIRMADO
                 ) > 0;
     }
+    @Override
+    public boolean existeAgendamentoNoPeriodo(Long profissionalId,
+            OffsetDateTime inicio, OffsetDateTime fim) {
+        return repository.contarAgendamentosNoPeriodo(profissionalId, inicio, fim) > 0;
+    }
+
 }

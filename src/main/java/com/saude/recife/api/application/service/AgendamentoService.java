@@ -9,6 +9,8 @@ import com.saude.recife.api.application.port.output.UsuarioPort;
 import com.saude.recife.api.domain.exception.*;
 import com.saude.recife.api.domain.model.*;
 
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.List;
@@ -42,6 +44,7 @@ public class AgendamentoService
     }
 
     @Override
+    @Transactional
     public Agendamento agendar(
             Long idDisponibilidade,
             String emailUsuario) {
@@ -51,7 +54,7 @@ public class AgendamentoService
 
         Disponibilidade disponibilidade =
                 disponibilidadePort
-                        .buscarPorId(idDisponibilidade)
+                        .buscarPorIdComBloqueio(idDisponibilidade)
                         .orElseThrow(
                                 () ->
                                         new DisponibilidadeNaoEncontradaException(

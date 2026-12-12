@@ -1,0 +1,18 @@
+info:
+  name: Inativar livre 204
+  type: http
+  seq: 14
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/disponibilidades/{{kan24HorarioLivreId}}/inativar"
+  auth:
+    type: bearer
+    token: "{{kan24TokenProfissional}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: false
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -7,6 +7,8 @@ import com.saude.recife.api.domain.exception.CredenciaisInvalidasException;
 import com.saude.recife.api.domain.exception.AgendamentoTransicaoInvalidaException;
 import com.saude.recife.api.domain.exception.DisponibilidadeExameNaoEncontradaException;
 import com.saude.recife.api.domain.exception.DisponibilidadeInvalidaException;
+import com.saude.recife.api.domain.exception.ConflitoDisponibilidadeException;
+import com.saude.recife.api.domain.exception.AcessoDisponibilidadeNegadoException;
 import com.saude.recife.api.domain.exception.DisponibilidadeNaoEncontradaException;
 import com.saude.recife.api.domain.exception.EmailJaCadastradoException;
 import com.saude.recife.api.domain.exception.EspecialidadeNaoEncontradaException;
@@ -358,4 +360,14 @@ public class GlobalExceptionHandler {
 
         return false;
     }
+    @ExceptionHandler(ConflitoDisponibilidadeException.class)
+    public ResponseEntity<Map<String, String>> handleConflitoDisponibilidade(ConflitoDisponibilidadeException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("erro", ex.getMessage()));
+    }
+
+    @ExceptionHandler(AcessoDisponibilidadeNegadoException.class)
+    public ResponseEntity<Map<String, String>> handleAcessoDisponibilidadeNegado(AcessoDisponibilidadeNegadoException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("erro", ex.getMessage()));
+    }
+
 }
