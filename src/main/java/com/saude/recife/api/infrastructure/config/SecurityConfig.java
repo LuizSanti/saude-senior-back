@@ -64,7 +64,17 @@ public class SecurityConfig {
 
                         .requestMatchers("/usuarios/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/pacientes/**").hasRole("ADMIN")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/profissionais/busca"
+                        )
+                        .hasAnyRole(
+                                "PACIENTE",
+                                "PROFISSIONAL",
+                                "ADMIN"
+                        )
                         .anyRequest().authenticated()
+
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

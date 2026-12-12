@@ -6,6 +6,8 @@ public record AgendamentoResponse(
 
         Long id,
 
+        Long preTriagemId,
+
         String codigoConfirmacao,
 
         String status,
