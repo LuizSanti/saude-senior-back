@@ -53,6 +53,8 @@ public class AgendamentoService
     public Agendamento agendar(
             Long idDisponibilidade,
             String emailUsuario) {
+        return agendar(idDisponibilidade, null, emailUsuario).agendamento();
+    }
 
     @Override
     public ResultadoAgendamento agendar(Long idDisponibilidade, Long preTriagemId,
