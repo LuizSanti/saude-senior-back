@@ -43,10 +43,10 @@ public class IaTriagemHttpAdapter implements IaTriagemPort {
 
     public IaTriagemHttpAdapter(
             ObjectMapper objectMapper,
-            @Value("${app.ia-triagem.api-url:https://api.openai.com/v1/chat/completions}")
+            @Value("${app.ia-triagem.api-url:https://api.groq.com/openai/v1/chat/completions}")
             String apiUrl,
             @Value("${app.ia-triagem.api-key:}") String apiKey,
-            @Value("${app.ia-triagem.model:gpt-4o-mini}") String model
+            @Value("${app.ia-triagem.model:llama-3.3-70b-versatile}") String model
     ) {
         this.objectMapper = objectMapper;
         this.apiUrl = apiUrl;

@@ -73,6 +73,25 @@ public class DisponibilidadeController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/demonstracao")
+    public ResponseEntity<List<DisponibilidadeConsultaResponse>> consultarDemonstracao(
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate data,
+            @RequestParam
+            Long clinicaId,
+            @RequestParam
+            Long especialidadeId) {
+
+        List<DisponibilidadeConsultaResponse> response =
+                useCase.consultar(data, clinicaId, especialidadeId, null, true)
+                        .stream()
+                        .map(mapper::paraConsultaResponse)
+                        .toList();
+
+        return ResponseEntity.ok(response);
+    }
+
     @GetMapping("/profissional/me")
     public ResponseEntity<List<DisponibilidadeResponse>> listarDoProfissional(
             Authentication authentication) {

@@ -25,9 +25,9 @@ A primeira entrega contempla o MVP Web (PWA), o backend e o banco de dados. A se
 
 ## Demonstração de agendamento com a API
 
-Os registros sintéticos usam `demonstrativo = true` em profissionais, disponibilidades e agendamentos. As consultas operacionais omitem esses dados por padrão. A demonstração os solicita explicitamente com `GET /profissionais?demonstrativo=true` e `GET /disponibilidades?data=AAAA-MM-DD&demonstrativo=true`.
+Os registros sintéticos usam `demonstrativo = true` em profissionais, disponibilidades e agendamentos. As consultas operacionais omitem esses dados por padrão. A demonstração pública consulta `GET /disponibilidades/demonstracao?data=AAAA-MM-DD&clinicaId=ID&especialidadeId=ID`, uma rota somente de leitura que sempre filtra horários demonstrativos ativos e não expõe agendas operacionais. A confirmação do agendamento continua simulada no navegador e não grava uma consulta.
 
-Para preparar um banco existente, aplique `db/migracao_dados_demonstrativos.sql`, confirme as três contas de profissional ativas (`ana.costa@sauderecife.com.br`, `bruno.lima@sauderecife.com.br` e `carla.souza@sauderecife.com.br`) e então execute `db/seed_demo.sql`. O seed gera horários em dias úteis nos próximos 60 dias corridos, evitando conflitos com disponibilidades e agendamentos confirmados, e verifica os vínculos, a quantidade mínima e a ausência de sobreposição. Se faltar uma conta ou vínculo, ou não houver horários suficientes, a transação falha. `db/verificar_seed_demo.sql` confere os critérios. Crie contas pela API para que as senhas sejam armazenadas pelo fluxo normal, nunca em SQL.
+Para preparar um banco existente, aplique `db/migracao_dados_demonstrativos.sql`, confirme as três contas de profissional ativas (`ana.costa@sauderecife.com.br`, `bruno.lima@sauderecife.com.br` e `carla.souza@sauderecife.com.br`) e então execute `db/seed_demo.sql`. O seed gera horários às 08:00, 10:00 e 14:00 em dias úteis nos próximos 60 dias corridos, evitando conflitos com disponibilidades e agendamentos confirmados, e verifica os vínculos, a quantidade mínima e a ausência de sobreposição. Se faltar uma conta ou vínculo, ou não houver horários suficientes, a transação falha. `db/verificar_seed_demo.sql` confere os critérios. Crie contas pela API para que as senhas sejam armazenadas pelo fluxo normal, nunca em SQL.
 
 Agendamentos feitos a partir desses horários recebem a mesma marca demonstrativa e não aparecem nas listas normais do paciente, profissional ou administração. A resposta da criação ainda inclui o código de confirmação para validar o fluxo. Em produção, aplique a migração antes de publicar a versão da API que exige as novas colunas; só depois execute o seed. Revise e teste os scripts em um ambiente não produtivo antes de aplicá-los ao banco de produção.
 
@@ -60,7 +60,7 @@ Exemplo de requisição e resposta:
 }
 ```
 
-A integração usa um endpoint compatível com OpenAI Chat Completions, configurável por `IA_TRIAGEM_API_URL` e `IA_TRIAGEM_MODEL`; a chave fica exclusivamente em `IA_TRIAGEM_API_KEY`. Sem chave configurada, a API utiliza o fallback. Quando habilitada, a descrição de sintomas e os demais campos enviados são processados pelo provedor configurado; o backend não grava esses dados em logs.
+A integração usa a API Groq compatível com Chat Completions. Por padrão, utiliza `https://api.groq.com/openai/v1/chat/completions` e o modelo `llama-3.3-70b-versatile`; configure `IA_TRIAGEM_API_URL`, `IA_TRIAGEM_MODEL` e `IA_TRIAGEM_API_KEY` no ambiente do servidor. Nunca coloque a chave no repositório ou a compartilhe no chat. Sem chave, a API utiliza o fallback. Quando habilitada, a descrição de sintomas e os demais campos enviados são processados pela Groq; o backend não grava esses dados em logs. A pré-triagem da demonstração pública é intencionalmente simulada e não chama a IA.
 
 Execute `db/pre_triagem.sql` depois dos scripts que criam `paciente` e `agendamento`, e use `db/pre_triagem_validacoes.sql` para conferir o schema e os vínculos sem expor descrições de sintomas. Antes de aplicar em produção, faça backup e valide a migração em uma cópia do banco.
 

@@ -107,7 +107,12 @@ dias_uteis AS (
     WHERE EXTRACT(ISODOW FROM d) BETWEEN 1 AND 5
 ),
 faixa_horaria AS (
-    SELECT TIME '08:00' AS hora_inicio, TIME '08:30' AS hora_fim
+    SELECT *
+    FROM (VALUES
+        (TIME '08:00', TIME '08:30'),
+        (TIME '10:00', TIME '10:30'),
+        (TIME '14:00', TIME '14:30')
+    ) AS horarios(hora_inicio, hora_fim)
 ),
 slots AS (
     SELECT
