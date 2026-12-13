@@ -8,6 +8,10 @@ import com.saude.recife.api.application.port.output.ProfissionalPort;
 import com.saude.recife.api.application.port.output.UsuarioPort;
 import com.saude.recife.api.domain.exception.*;
 import com.saude.recife.api.domain.model.*;
+import com.saude.recife.api.application.port.input.ResultadoAgendamento;
+import com.saude.recife.api.application.port.output.PreTriagemPort;
+
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -22,6 +26,7 @@ public class AgendamentoService
     private final UsuarioPort usuarioPort;
     private final PacientePort pacientePort;
     private final ProfissionalPort profissionalPort;
+    private final PreTriagemPort preTriagemPort;
 
     private final ZoneId zoneId;
 
@@ -31,6 +36,7 @@ public class AgendamentoService
             UsuarioPort usuarioPort,
             PacientePort pacientePort,
             ProfissionalPort profissionalPort,
+            PreTriagemPort preTriagemPort,
             ZoneId zoneId) {
 
         this.agendamentoPort = agendamentoPort;
@@ -38,20 +44,33 @@ public class AgendamentoService
         this.usuarioPort = usuarioPort;
         this.pacientePort = pacientePort;
         this.profissionalPort = profissionalPort;
+        this.preTriagemPort = preTriagemPort;
         this.zoneId = zoneId;
     }
 
     @Override
+    @Transactional
     public Agendamento agendar(
             Long idDisponibilidade,
             String emailUsuario) {
 
-        Paciente paciente =
-                obterPacienteAutenticado(emailUsuario);
+    @Override
+    public ResultadoAgendamento agendar(Long idDisponibilidade, Long preTriagemId,
+                                         String emailUsuario) {
+        Paciente paciente = obterPacienteAutenticado(emailUsuario);
+
+        if (preTriagemId != null) {
+            PreTriagem preTriagem = preTriagemPort
+                    .buscarPorIdEPaciente(preTriagemId, paciente.getId())
+                    .orElseThrow(() -> new PreTriagemNaoEncontradaException(preTriagemId));
+            if (preTriagem.idAgendamento() != null) {
+                throw new PreTriagemJaVinculadaException();
+            }
+        }
 
         Disponibilidade disponibilidade =
                 disponibilidadePort
-                        .buscarPorId(idDisponibilidade)
+                        .buscarPorIdComBloqueio(idDisponibilidade)
                         .orElseThrow(
                                 () ->
                                         new DisponibilidadeNaoEncontradaException(
@@ -59,71 +78,38 @@ public class AgendamentoService
                                         )
                         );
 
-        if (!disponibilidade.isAtivo()) {
-            throw new HorarioIndisponivelException();
-        }
-        if (!disponibilidadePort.possuiAssociacoesValidas(idDisponibilidade)) {
-            throw new HorarioIndisponivelException();
-        }
-
-        OffsetDateTime inicio =
-                disponibilidade
-                        .getData()
-                        .atTime(disponibilidade.getHoraInicio())
-                        .atZone(zoneId)
-                        .toOffsetDateTime();
-
-        OffsetDateTime fim =
-                disponibilidade
-                        .getData()
-                        .atTime(disponibilidade.getHoraFim())
-                        .atZone(zoneId)
-                        .toOffsetDateTime();
-
-        OffsetDateTime agora =
-                OffsetDateTime.now(zoneId);
-
-        if (!inicio.isAfter(agora)) {
+        if (!disponibilidade.isAtivo()
+                || !disponibilidadePort.possuiAssociacoesValidas(idDisponibilidade)) {
             throw new HorarioIndisponivelException();
         }
 
-        boolean existeConflito =
-                agendamentoPort
-                        .existeConflitoProfissional(
-                                disponibilidade.getIdProfissional(),
-                                inicio,
-                                fim
-                        );
+        OffsetDateTime inicio = disponibilidade.getData()
+                .atTime(disponibilidade.getHoraInicio()).atZone(zoneId).toOffsetDateTime();
+        OffsetDateTime fim = disponibilidade.getData()
+                .atTime(disponibilidade.getHoraFim()).atZone(zoneId).toOffsetDateTime();
 
-        if (existeConflito) {
+        if (!inicio.isAfter(OffsetDateTime.now(zoneId))) {
+            throw new HorarioIndisponivelException();
+        }
+        if (agendamentoPort.existeConflitoProfissional(disponibilidade.getIdProfissional(), inicio, fim)) {
             throw new HorarioIndisponivelException();
         }
 
-        Agendamento agendamento =
-                new Agendamento(
-                        null,
-                        paciente.getId(),
-                        disponibilidade.getIdProfissional(),
-                        disponibilidade.getIdClinica(),
-                        disponibilidade.getIdEspecialidade(),
+        Agendamento agendamento = new Agendamento(
+                null, paciente.getId(), disponibilidade.getIdProfissional(),
+                disponibilidade.getIdClinica(), disponibilidade.getIdEspecialidade(), null,
+                inicio, fim, StatusAgendamento.CONFIRMADO, gerarCodigoConfirmacao(),
+                OffsetDateTime.now(zoneId), null, null, disponibilidade.isDemonstrativo()
+        );
+        Agendamento salvo = agendamentoPort.salvar(agendamento);
 
-                        null,
-
-                        inicio,
-                        fim,
-
-                        StatusAgendamento.CONFIRMADO,
-
-                        gerarCodigoConfirmacao(),
-
-                        OffsetDateTime.now(zoneId),
-
-                        null,
-                        null,
-                        disponibilidade.isDemonstrativo()
-                );
-
-        return agendamentoPort.salvar(agendamento);
+        // A atualização condicional protege contra duas requisições simultâneas.
+        // A exceção faz o TransactionTemplate reverter a criação do agendamento.
+        if (preTriagemId != null && !preTriagemPort.vincularAgendamento(
+                preTriagemId, paciente.getId(), salvo.getId())) {
+            throw new PreTriagemJaVinculadaException();
+        }
+        return new ResultadoAgendamento(salvo, preTriagemId);
     }
 
     @Override
@@ -266,5 +252,14 @@ public class AgendamentoService
                 .replace("-", "")
                 .substring(0, 12)
                 .toUpperCase();
+    }
+
+    @Override
+    public List<ResultadoAgendamento> listarMeusComPreTriagem(String emailUsuario) {
+        return listarMeus(emailUsuario).stream()
+                .map(agendamento -> new ResultadoAgendamento(agendamento,
+                        preTriagemPort.buscarIdPorAgendamentoEPaciente(
+                                agendamento.getId(), agendamento.getIdPaciente()).orElse(null)))
+                .toList();
     }
 }

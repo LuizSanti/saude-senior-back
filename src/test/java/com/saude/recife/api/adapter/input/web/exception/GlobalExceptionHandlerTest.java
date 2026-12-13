@@ -2,6 +2,8 @@ package com.saude.recife.api.adapter.input.web.exception;
 
 import com.saude.recife.api.domain.exception.PacienteNaoEncontradoParaUsuarioException;
 import com.saude.recife.api.domain.exception.HorarioIndisponivelException;
+import com.saude.recife.api.domain.exception.ConflitoDisponibilidadeException;
+import com.saude.recife.api.domain.exception.AcessoDisponibilidadeNegadoException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -100,5 +102,26 @@ class GlobalExceptionHandlerTest {
                 "Ocorreu um erro interno. Tente novamente.",
                 response.getBody().get("erro")
         );
+    }
+    @Test
+    void disponibilidadeConflitoRetorna409() {
+        var response = new GlobalExceptionHandler().handleConflitoDisponibilidade(
+                new ConflitoDisponibilidadeException("Conflito"));
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        assertEquals("Conflito", response.getBody().get("erro"));
+    }
+
+    @Test
+    void disponibilidadeAcessoNegadoRetorna403() {
+        var response = new GlobalExceptionHandler().handleAcessoDisponibilidadeNegado(
+                new AcessoDisponibilidadeNegadoException());
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+    }
+
+    @Test
+    void disponibilidadeRestricaoBancoRetorna409() {
+        var response = new GlobalExceptionHandler().handleViolacaoIntegridade(
+                new DataIntegrityViolationException("ex_disponibilidade_profissional_periodo"));
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
     }
 }

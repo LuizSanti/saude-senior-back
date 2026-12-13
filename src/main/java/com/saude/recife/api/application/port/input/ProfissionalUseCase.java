@@ -1,6 +1,7 @@
 package com.saude.recife.api.application.port.input;
 
 import com.saude.recife.api.domain.model.Profissional;
+import com.saude.recife.api.domain.model.ProfissionalBusca;
 
 import java.util.List;
 
@@ -31,4 +32,10 @@ public interface ProfissionalUseCase {
     );
 
     void inativar(Long id);
+
+    List<ProfissionalBusca> buscar(
+            String nome,
+            Long clinicaId,
+            Long especialidadeId
+    );
 }

@@ -1,0 +1,28 @@
+info:
+  name: Sem token 401
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{baseUrl}}/disponibilidades"
+  body:
+    type: json
+    data: |-
+      {
+        "profissionalId": {{kan24ProfissionalId}},
+        "clinicaId": {{kan24ClinicaId}},
+        "especialidadeId": {{kan24EspecialidadeId}},
+        "data": "{{kan24Data}}",
+        "horaInicio": "{{kan24Inicio}}",
+        "horaFim": "{{kan24Fim}}"
+      }
+  auth:
+    type: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: false
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

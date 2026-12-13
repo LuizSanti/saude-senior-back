@@ -4,6 +4,7 @@ import com.saude.recife.api.application.port.output.AgendamentoPort;
 import com.saude.recife.api.application.port.output.DisponibilidadePort;
 import com.saude.recife.api.application.port.output.PacientePort;
 import com.saude.recife.api.application.port.output.ProfissionalPort;
+import com.saude.recife.api.application.port.output.PreTriagemPort;
 import com.saude.recife.api.application.port.output.UsuarioPort;
 import com.saude.recife.api.domain.exception.HorarioIndisponivelException;
 import com.saude.recife.api.domain.model.Agendamento;
@@ -60,7 +61,7 @@ class AgendamentoServiceTest {
                         null,
                         usuarioId
                 )));
-        when(disponibilidadePort.buscarPorId(disponibilidadeId))
+        when(disponibilidadePort.buscarPorIdComBloqueio(disponibilidadeId))
                 .thenReturn(Optional.of(new Disponibilidade(
                         disponibilidadeId,
                         7L,
@@ -80,6 +81,7 @@ class AgendamentoServiceTest {
                 usuarioPort,
                 pacientePort,
                 profissionalPort,
+                mock(PreTriagemPort.class),
                 ZoneId.of("America/Recife")
         );
 
@@ -122,7 +124,7 @@ class AgendamentoServiceTest {
                         null,
                         usuarioId
                 )));
-        when(disponibilidadePort.buscarPorId(disponibilidadeId))
+        when(disponibilidadePort.buscarPorIdComBloqueio(disponibilidadeId))
                 .thenReturn(Optional.of(new Disponibilidade(
                         disponibilidadeId,
                         7L,
@@ -147,6 +149,7 @@ class AgendamentoServiceTest {
                 usuarioPort,
                 pacientePort,
                 profissionalPort,
+                mock(PreTriagemPort.class),
                 zoneId
         );
 

@@ -7,6 +7,13 @@ import com.saude.recife.api.application.port.output.EspecialidadePort;
 import com.saude.recife.api.application.port.output.ProfissionalPort;
 import com.saude.recife.api.application.port.output.UsuarioPort;
 import com.saude.recife.api.domain.exception.DisponibilidadeInvalidaException;
+import com.saude.recife.api.domain.exception.AcessoDisponibilidadeNegadoException;
+import com.saude.recife.api.domain.exception.ConflitoDisponibilidadeException;
+import com.saude.recife.api.domain.exception.DisponibilidadeNaoEncontradaException;
+import org.mockito.ArgumentCaptor;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import com.saude.recife.api.domain.model.Clinica;
 import com.saude.recife.api.domain.model.Disponibilidade;
 import com.saude.recife.api.domain.model.Especialidade;
@@ -179,6 +186,152 @@ class DisponibilidadeServiceTest {
                 .salvarTodas(anyList());
     }
 
+    @Test
+    void rejectsOverlappingSlotsBeforePersisting() {
+        Fixture f = fixture();
+        LocalDate data = LocalDate.now(f.zoneId()).plusDays(1);
+        when(f.disponibilidadePort().existeSobreposicao(1L, data,
+                LocalTime.of(9, 0), LocalTime.of(9, 30))).thenReturn(true);
+        assertThrows(ConflitoDisponibilidadeException.class, () -> cadastrar(f, 1L, data,
+                LocalTime.of(9, 0), LocalTime.of(9, 30), "medico@example.test"));
+        verify(f.disponibilidadePort(), never()).salvarTodas(anyList());
+    }
+
+    @Test
+    void rejectsPastReversedAndFractionalPeriods() {
+        Fixture f = fixture();
+        LocalDate amanha = LocalDate.now(f.zoneId()).plusDays(1);
+        assertThrows(DisponibilidadeInvalidaException.class, () -> cadastrar(f, 1L,
+                amanha.minusDays(2), LocalTime.of(9, 0), LocalTime.of(9, 30), "medico@example.test"));
+        assertThrows(DisponibilidadeInvalidaException.class, () -> cadastrar(f, 1L,
+                amanha, LocalTime.of(9, 30), LocalTime.of(9, 0), "medico@example.test"));
+        assertThrows(DisponibilidadeInvalidaException.class, () -> cadastrar(f, 1L,
+                amanha, LocalTime.of(9, 0), LocalTime.of(9, 30, 1), "medico@example.test"));
+        verify(f.disponibilidadePort(), never()).salvarTodas(anyList());
+    }
+
+    @Test
+    void rejectsMissingSpecialtyAndClinicOffering() {
+        Fixture f = fixture();
+        LocalDate data = LocalDate.now(f.zoneId()).plusDays(1);
+        when(f.profissionalPort().possuiEspecialidade(1L, 3L)).thenReturn(false);
+        assertThrows(DisponibilidadeInvalidaException.class, () -> cadastrar(f, 1L, data,
+                LocalTime.of(9, 0), LocalTime.of(9, 30), "medico@example.test"));
+        when(f.profissionalPort().possuiEspecialidade(1L, 3L)).thenReturn(true);
+        when(f.clinicaPort().ofereceEspecialidade(2L, 3L)).thenReturn(false);
+        assertThrows(DisponibilidadeInvalidaException.class, () -> cadastrar(f, 1L, data,
+                LocalTime.of(9, 0), LocalTime.of(9, 30), "medico@example.test"));
+        verify(f.disponibilidadePort(), never()).salvarTodas(anyList());
+    }
+
+    @Test
+    void forbidsProfessionalFromCreatingAnotherProfessionalsSlot() {
+        Fixture f = fixture();
+        assertThrows(AcessoDisponibilidadeNegadoException.class, () -> cadastrar(f, 99L,
+                LocalDate.now(f.zoneId()).plusDays(1), LocalTime.of(9, 0), LocalTime.of(9, 30),
+                "medico@example.test"));
+        verify(f.disponibilidadePort(), never()).salvarTodas(anyList());
+    }
+
+    @Test
+    void allowsAdminToCreateSlotForActiveProfessional() {
+        Fixture f = fixture();
+        when(f.usuarioPort().buscarPorEmail("admin@example.test")).thenReturn(Optional.of(
+                usuario(20L, "admin@example.test", TipoUsuario.ADMIN)));
+        when(f.usuarioPort().buscarPorId(10L)).thenReturn(Optional.of(
+                usuario(10L, "medico@example.test", TipoUsuario.PROFISSIONAL)));
+        when(f.profissionalPort().buscarPorId(1L)).thenReturn(Optional.of(
+                new Profissional(1L, "123", "CRM", "123", "PE", true, 10L)));
+        when(f.disponibilidadePort().salvarTodas(anyList())).thenAnswer(inv -> inv.getArgument(0));
+        var resultado = cadastrar(f, 1L, LocalDate.now(f.zoneId()).plusDays(1),
+                LocalTime.of(9, 0), LocalTime.of(10, 0), "admin@example.test");
+        assertEquals(2, resultado.size());
+        assertEquals(1L, resultado.get(0).getIdProfissional());
+    }
+
+    @Test
+    void rejectsPatientFromWritingAvailability() {
+        Fixture f = fixture();
+        when(f.usuarioPort().buscarPorEmail("paciente@example.test")).thenReturn(Optional.of(
+                usuario(30L, "paciente@example.test", TipoUsuario.PACIENTE)));
+        assertThrows(AcessoDisponibilidadeNegadoException.class, () -> cadastrar(f, 1L,
+                LocalDate.now(f.zoneId()).plusDays(1), LocalTime.of(9, 0), LocalTime.of(9, 30),
+                "paciente@example.test"));
+        assertThrows(AcessoDisponibilidadeNegadoException.class,
+                () -> f.service().inativar(10L, "paciente@example.test"));
+        verifyNoInteractions(f.disponibilidadePort());
+    }
+
+    @Test
+    void blocksDeactivationWhenAnyBookingOverlaps() {
+        Fixture f = fixture();
+        Disponibilidade d = horario(f, 1L, true);
+        when(f.disponibilidadePort().buscarPorIdComBloqueio(10L)).thenReturn(Optional.of(d));
+        when(f.agendamentoPort().existeAgendamentoNoPeriodo(1L,
+                d.getData().atTime(d.getHoraInicio()).atZone(f.zoneId()).toOffsetDateTime(),
+                d.getData().atTime(d.getHoraFim()).atZone(f.zoneId()).toOffsetDateTime())).thenReturn(true);
+        assertThrows(ConflitoDisponibilidadeException.class,
+                () -> f.service().inativar(10L, "medico@example.test"));
+        verify(f.disponibilidadePort(), never()).salvar(any());
+    }
+
+    @Test
+    void deactivatesOwnUnbookedSlotWithoutDeletingIt() {
+        Fixture f = fixture();
+        Disponibilidade d = horario(f, 1L, true);
+        when(f.disponibilidadePort().buscarPorIdComBloqueio(10L)).thenReturn(Optional.of(d));
+        f.service().inativarDoProfissional(10L, "medico@example.test");
+        var captor = ArgumentCaptor.forClass(Disponibilidade.class);
+        verify(f.disponibilidadePort()).salvar(captor.capture());
+        assertEquals(10L, captor.getValue().getId());
+        assertFalse(captor.getValue().isAtivo());
+        assertEquals(d.getData(), captor.getValue().getData());
+    }
+
+    @Test
+    void rejectsDeactivationOfAnotherProfessionalsSlot() {
+        Fixture f = fixture();
+        when(f.disponibilidadePort().buscarPorIdComBloqueio(10L))
+                .thenReturn(Optional.of(horario(f, 99L, true)));
+        assertThrows(AcessoDisponibilidadeNegadoException.class,
+                () -> f.service().inativar(10L, "medico@example.test"));
+        verify(f.disponibilidadePort(), never()).salvar(any());
+    }
+
+    @Test
+    void allowsAdminToDeactivateAndTreatsInactiveSlotAsIdempotent() {
+        Fixture f = fixture();
+        when(f.usuarioPort().buscarPorEmail("admin@example.test")).thenReturn(Optional.of(
+                usuario(20L, "admin@example.test", TipoUsuario.ADMIN)));
+        when(f.disponibilidadePort().buscarPorIdComBloqueio(10L))
+                .thenReturn(Optional.of(horario(f, 99L, true)), Optional.of(horario(f, 99L, false)));
+        f.service().inativar(10L, "admin@example.test");
+        f.service().inativar(10L, "admin@example.test");
+        verify(f.disponibilidadePort()).salvar(any());
+    }
+
+    @Test
+    void missingSlotCannotBeDeactivated() {
+        Fixture f = fixture();
+        when(f.disponibilidadePort().buscarPorIdComBloqueio(10L)).thenReturn(Optional.empty());
+        assertThrows(DisponibilidadeNaoEncontradaException.class,
+                () -> f.service().inativar(10L, "medico@example.test"));
+    }
+
+    private List<Disponibilidade> cadastrar(Fixture f, Long id, LocalDate data,
+            LocalTime inicio, LocalTime fim, String email) {
+        return f.service().cadastrar(id, 2L, 3L, data, inicio, fim, email);
+    }
+
+    private Disponibilidade horario(Fixture f, Long profissionalId, boolean ativo) {
+        return new Disponibilidade(10L, profissionalId, 2L, 3L,
+                LocalDate.now(f.zoneId()).plusDays(1), LocalTime.of(9, 0), LocalTime.of(9, 30), ativo);
+    }
+
+    private Usuario usuario(Long id, String email, TipoUsuario tipo) {
+        return new Usuario(id, "Teste", email, "hash", null, tipo, true, LocalDateTime.now());
+    }
+
     private Fixture fixture() {
         DisponibilidadePort disponibilidadePort = mock(DisponibilidadePort.class);
         AgendamentoPort agendamentoPort = mock(AgendamentoPort.class);
@@ -231,6 +384,9 @@ class DisponibilidadeServiceTest {
                 disponibilidadePort,
                 agendamentoPort,
                 profissionalPort,
+                usuarioPort,
+                clinicaPort,
+                especialidadePort,
                 zoneId
         );
     }
@@ -240,6 +396,9 @@ class DisponibilidadeServiceTest {
             DisponibilidadePort disponibilidadePort,
             AgendamentoPort agendamentoPort,
             ProfissionalPort profissionalPort,
+            UsuarioPort usuarioPort,
+            ClinicaPort clinicaPort,
+            EspecialidadePort especialidadePort,
             ZoneId zoneId
     ) {
     }

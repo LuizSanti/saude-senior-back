@@ -12,6 +12,12 @@ public interface AgendamentoUseCase {
             String emailUsuario
     );
 
+    ResultadoAgendamento agendar(
+            Long idDisponibilidade,
+            Long preTriagemId,
+            String emailUsuario
+    );
+
     Agendamento cancelar(
             Long idAgendamento,
             String emailUsuario
@@ -21,7 +27,13 @@ public interface AgendamentoUseCase {
             String emailUsuario
     );
 
-    List<Agendamento> listarAgendaProfissional(String emailUsuario);
+    List<ResultadoAgendamento> listarMeusComPreTriagem(
+            String emailUsuario
+    );
+
+    List<Agendamento> listarAgendaProfissional(
+            String emailUsuario
+    );
 
     Agendamento alterarStatusPorProfissional(
             Long idAgendamento,
