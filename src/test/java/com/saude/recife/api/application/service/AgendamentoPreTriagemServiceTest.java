@@ -36,7 +36,7 @@ class AgendamentoPreTriagemServiceTest {
                 true, LocalDateTime.now())));
         when(paciente.buscarPorUsuario(10L)).thenReturn(Optional.of(new Paciente(
                 5L, "12345678901", LocalDate.of(1950, 1, 1), "F", null, 10L)));
-        when(disponibilidade.buscarPorId(42L)).thenReturn(Optional.of(new Disponibilidade(
+        when(disponibilidade.buscarPorIdComBloqueio(42L)).thenReturn(Optional.of(new Disponibilidade(
                 42L, 7L, 8L, 18L, LocalDate.now(ZONE).plusDays(1),
                 LocalTime.of(9, 0), LocalTime.of(9, 30), true, false)));
         when(disponibilidade.possuiAssociacoesValidas(42L)).thenReturn(true);
