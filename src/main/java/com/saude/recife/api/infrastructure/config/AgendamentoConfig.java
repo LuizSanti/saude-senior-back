@@ -107,20 +107,24 @@ public class AgendamentoConfig {
 
             @Override
             public List<Agendamento> listarMeus(
-                    String emailUsuario) {
+                    String emailUsuario,
+                    boolean demonstrativo) {
 
                 return real.listarMeus(
-                        emailUsuario
+                        emailUsuario,
+                        demonstrativo
                 );
             }
 
             @Override
             public List<ResultadoAgendamento>
             listarMeusComPreTriagem(
-                    String emailUsuario) {
+                    String emailUsuario,
+                    boolean demonstrativo) {
 
                 return real.listarMeusComPreTriagem(
-                        emailUsuario
+                        emailUsuario,
+                        demonstrativo
                 );
             }
 

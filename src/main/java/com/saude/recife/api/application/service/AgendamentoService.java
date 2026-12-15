@@ -146,14 +146,16 @@ public class AgendamentoService
 
     @Override
     public List<Agendamento> listarMeus(
-            String emailUsuario) {
+            String emailUsuario,
+            boolean demonstrativo) {
 
         Paciente paciente =
                 obterPacienteAutenticado(emailUsuario);
 
         return agendamentoPort
                 .listarPorPaciente(
-                        paciente.getId()
+                        paciente.getId(),
+                        demonstrativo
                 );
     }
 
@@ -257,8 +259,10 @@ public class AgendamentoService
     }
 
     @Override
-    public List<ResultadoAgendamento> listarMeusComPreTriagem(String emailUsuario) {
-        return listarMeus(emailUsuario).stream()
+    public List<ResultadoAgendamento> listarMeusComPreTriagem(
+            String emailUsuario,
+            boolean demonstrativo) {
+        return listarMeus(emailUsuario, demonstrativo).stream()
                 .map(agendamento -> new ResultadoAgendamento(agendamento,
                         preTriagemPort.buscarIdPorAgendamentoEPaciente(
                                 agendamento.getId(), agendamento.getIdPaciente()).orElse(null)))

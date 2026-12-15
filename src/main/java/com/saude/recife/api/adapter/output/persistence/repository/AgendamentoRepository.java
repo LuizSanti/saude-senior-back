@@ -21,8 +21,9 @@ public interface AgendamentoRepository
     );
 
     List<AgendamentoEntity>
-    findByIdPacienteAndDemonstrativoFalseOrderByInicioDesc(
-            Long idPaciente
+    findByIdPacienteAndDemonstrativoOrderByInicioDesc(
+            Long idPaciente,
+            boolean demonstrativo
     );
 
     Optional<AgendamentoEntity> findByIdAndIdProfissional(

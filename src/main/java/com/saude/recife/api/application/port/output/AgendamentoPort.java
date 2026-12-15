@@ -18,7 +18,8 @@ public interface AgendamentoPort {
     );
 
     List<Agendamento> listarPorPaciente(
-            Long idPaciente
+            Long idPaciente,
+            boolean demonstrativo
     );
 
     Optional<Agendamento> buscarPorIdEProfissional(

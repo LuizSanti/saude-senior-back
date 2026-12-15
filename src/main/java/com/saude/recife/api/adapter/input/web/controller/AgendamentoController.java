@@ -73,12 +73,14 @@ public class AgendamentoController {
     @GetMapping("/me")
     public ResponseEntity<List<AgendamentoResponse>>
     listarMeus(
+            @RequestParam(defaultValue = "false") boolean demonstrativo,
             Authentication authentication) {
 
         List<AgendamentoResponse> response =
                 useCase
                         .listarMeusComPreTriagem(
-                                authentication.getName()
+                                authentication.getName(),
+                                demonstrativo
                         )
                         .stream()
                         .map(mapper::paraResponse)
