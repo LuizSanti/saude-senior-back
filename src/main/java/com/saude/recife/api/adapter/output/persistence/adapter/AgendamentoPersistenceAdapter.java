@@ -55,11 +55,13 @@ public class AgendamentoPersistenceAdapter
 
     @Override
     public List<Agendamento> listarPorPaciente(
-            Long idPaciente) {
+            Long idPaciente,
+            boolean demonstrativo) {
 
         return repository
-                .findByIdPacienteAndDemonstrativoFalseOrderByInicioDesc(
-                        idPaciente
+                .findByIdPacienteAndDemonstrativoOrderByInicioDesc(
+                        idPaciente,
+                        demonstrativo
                 )
                 .stream()
                 .map(mapper::paraDomain)

@@ -67,9 +67,22 @@ class AgendamentoPreTriagemControllerTest {
 
     @Test
     void listaComVinculo() throws Exception {
-        when(useCase.listarMeusComPreTriagem(EMAIL)).thenReturn(List.of(new ResultadoAgendamento(consulta(), 77L)));
+        when(useCase.listarMeusComPreTriagem(EMAIL, false)).thenReturn(List.of(new ResultadoAgendamento(consulta(), 77L)));
         mvc.perform(get("/agendamentos/me").principal(auth))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].preTriagemId").value(77));
+    }
+
+    @Test
+    void permiteSolicitarAgendamentosDemonstrativos() throws Exception {
+        when(useCase.listarMeusComPreTriagem(EMAIL, true)).thenReturn(List.of());
+
+        mvc.perform(get("/agendamentos/me")
+                        .queryParam("demonstrativo", "true")
+                        .principal(auth))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+
+        verify(useCase).listarMeusComPreTriagem(EMAIL, true);
     }
 
     private Agendamento consulta() {

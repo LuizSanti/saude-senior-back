@@ -24,11 +24,13 @@ public interface AgendamentoUseCase {
     );
 
     List<Agendamento> listarMeus(
-            String emailUsuario
+            String emailUsuario,
+            boolean demonstrativo
     );
 
     List<ResultadoAgendamento> listarMeusComPreTriagem(
-            String emailUsuario
+            String emailUsuario,
+            boolean demonstrativo
     );
 
     List<Agendamento> listarAgendaProfissional(

@@ -83,18 +83,27 @@ class AgendamentoPreTriagemServiceTest {
 
     @Test
     void informaVinculoAoListar() {
-        when(agendamento.listarPorPaciente(5L)).thenReturn(List.of(consulta()));
+        when(agendamento.listarPorPaciente(5L, false)).thenReturn(List.of(consulta()));
         when(triagem.buscarIdPorAgendamentoEPaciente(99L, 5L)).thenReturn(Optional.of(77L));
-        var lista = service.listarMeusComPreTriagem(EMAIL);
+        var lista = service.listarMeusComPreTriagem(EMAIL, false);
         assertEquals(1, lista.size());
         assertEquals(77L, lista.get(0).preTriagemId());
     }
 
     @Test
     void informaNullAoListarConsultaSemVinculo() {
-        when(agendamento.listarPorPaciente(5L)).thenReturn(List.of(consulta()));
+        when(agendamento.listarPorPaciente(5L, false)).thenReturn(List.of(consulta()));
         when(triagem.buscarIdPorAgendamentoEPaciente(99L, 5L)).thenReturn(Optional.empty());
-        assertNull(service.listarMeusComPreTriagem(EMAIL).get(0).preTriagemId());
+        assertNull(service.listarMeusComPreTriagem(EMAIL, false).get(0).preTriagemId());
+    }
+
+    @Test
+    void listaAgendamentosDemonstrativosQuandoSolicitado() {
+        when(agendamento.listarPorPaciente(5L, true)).thenReturn(List.of(consulta()));
+        when(triagem.buscarIdPorAgendamentoEPaciente(99L, 5L)).thenReturn(Optional.of(77L));
+
+        assertEquals(1, service.listarMeusComPreTriagem(EMAIL, true).size());
+        verify(agendamento).listarPorPaciente(5L, true);
     }
 
     @Test
